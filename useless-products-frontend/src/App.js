@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './App.css';
 
 const DATA = [
@@ -10,18 +10,37 @@ const DATA = [
 ];
 
 function App() {
+  const [theme, setTheme] = useState('dark');
+  const [products, setProducts] = useState(DATA.slice(1));
+
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
+
+  const refreshProducts = () => {
+    const shuffled = [...DATA.slice(1)].sort(() => Math.random() - 0.5);
+    setProducts(shuffled);
+  };
+
   const exhibit = DATA[0];
-  const borderColors = ['#7D64FF', '#3EA6FF', '#9FFF7D', '#FF9A56'];
+  const borderColors = theme === 'dark'
+    ? ['#7D64FF', '#3EA6FF', '#9FFF7D', '#FF9A56']
+    : ['#6f42c1', '#0d6efd', '#198754', '#fd7e14'];
 
   return (
-    <div className="app">
+    <div className={`app ${theme}`}>
       <header className="header">
         <div className="header-brand">
-          <div className="logo">StupidDesigns<span>.com</span></div>
-          <p className="brand-subtitle">A curated showcase of intentionally useless products.</p>
+          <div className="logo">Stupidly Designed <span>Products</span></div>
+          <p className="brand-subtitle">Personally curated listings of intentionally useless products.</p>
         </div>
-        <div className="search-container">
-          <input type="text" className="search-bar" placeholder="Search products..." />
+        <div className="header-actions">
+          <button className="theme-toggle" onClick={toggleTheme}>
+            {theme === 'dark' ? '🌙' : '☀️'}
+          </button>
+          <div className="search-container">
+            <input type="text" className="search-bar" placeholder="Search products..." />
+          </div>
         </div>
       </header>
 
@@ -29,7 +48,7 @@ function App() {
         <section className="exhibit-hero">
           <div className="exhibit-card">
             <div className="exhibit-copy">
-              <span className="eyebrow">Exhibit of the Day</span>
+              <span className="eyebrow">In the spotlight</span>
               <h1>{exhibit.name}</h1>
               <p>{exhibit.desc}</p>
             </div>
@@ -40,8 +59,12 @@ function App() {
         </section>
 
         <section className="product-section">
+          <div className="section-header">
+            <h2>More Useless Products</h2>
+            <button className="refresh-btn" onClick={refreshProducts}>Refresh</button>
+          </div>
           <div className="product-grid">
-            {DATA.slice(1).map((product, index) => (
+            {products.map((product, index) => (
               <article
                 key={product.id}
                 className="product-card"
@@ -61,7 +84,7 @@ function App() {
       </main>
 
       <footer className="footer">
-        <p>© 2026 STUPID DESIGNS GLOBAL — NO RIGHTS RESERVED. IT'S ALL USELESS.</p>
+        <p>© 2026 STUPID DESIGNS GLOBAL — NO RIGHTS RESERVED.</p>
       </footer>
     </div>
   );
