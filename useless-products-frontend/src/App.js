@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './App.css';
 
 const DATA = [
-  { id: 3, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
-  { id: 1, name: "Waterproof Towel", desc: "Stay wet efficiently. Our hydrophobic fibers ensure the towel never absorbs a drop, leaving you as soaked as the moment you stepped out.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
-  { id: 2, name: "Solar Flashlight", desc: "A revolution in eco-lighting. Works perfectly in broad daylight. Automatically deactivates in darkness to save energy.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
-  { id: 4, name: "Glass Hammer", desc: "The ultimate aesthetic tool. Features a transparent handle and head. Guaranteed to shatter on first impact.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
-  { id: 5, name: "Screenless Phone", desc: "Reconnect with reality. A premium titanium block with zero distractions. No battery required.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
+  { id: 22, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
+  { id: 2, name: "Waterproof Towel", desc: "Stay wet efficiently. Our hydrophobic fibers ensure the towel never absorbs a drop, leaving you as soaked as the moment you stepped out.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/lucid-origin_A_waterproof_towel._The_towel_looks_like_it_is_scared_of_water_and_running_away_-0.jpg" },
+  { id: 21, name: "Solar Flashlight", desc: "A revolution in eco-lighting. Works perfectly in broad daylight. Automatically deactivates in darkness to save energy.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/pexels-leondark-18678168.jpg" },
+  { id: 28, name: "Glass Hammer", desc: "The ultimate aesthetic tool. Features a transparent handle and head. Guaranteed to shatter on first impact.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
+  { id: 23, name: "Screenless Phone", desc: "Reconnect with reality. A premium titanium block with zero distractions. No battery required.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_retrofuturistic_smartphone_with_a_distinctive_d_0.jpg" },
 ];
 
 function App() {
@@ -17,6 +17,9 @@ function App() {
   const [exhibit] = useState(initialExhibit);
   const [products, setProducts] = useState(() => DATA.filter(p => p.id !== initialExhibit.id));
   const [isLoading, setIsLoading] = useState(false);
+  const [serverStatus, setServerStatus] = useState('connecting');
+  const [statusVisible, setStatusVisible] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
@@ -31,7 +34,38 @@ function App() {
       : `https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/${product.imagePath}`,
   });
 
+  const isServerReady = serverStatus === 'connected';
+
+  useEffect(() => {
+    let successTimer;
+    const checkHealth = async () => {
+      setServerStatus('connecting');
+      setStatusVisible(true);
+
+      try {
+        const response = await fetch('https://useless-products-backend.onrender.com/api/v1/health');
+        if (response.ok) {
+          setServerStatus('connected');
+          successTimer = window.setTimeout(() => setStatusVisible(false), 10000);
+        } else {
+          setServerStatus('failed');
+        }
+      } catch (error) {
+        console.error('Health check failed:', error);
+        setServerStatus('failed');
+      }
+    };
+
+    checkHealth();
+    return () => {
+      if (successTimer) {
+        window.clearTimeout(successTimer);
+      }
+    };
+  }, []);
+
   const refreshProducts = async () => {
+    if (!exhibit || !isServerReady) return;
     if (!exhibit) return;
 
     setIsLoading(true);
@@ -66,12 +100,22 @@ function App() {
     <div className={`app ${theme}`}>
       <header className="header">
         <div className="header-brand">
-          <div className="logo"><span><s> Practically </s></span> <span className="highlight">Stupidly</span> Designed Products</div>
-          <p className="brand-subtitle">Personally curated list of intentionally useless products.</p>
+          <div className="logo"><span><s> Practically</s></span> <span className="highlight"> Stupidly</span> Designed Products</div>
+          <p className="brand-subtitle">Personally curated list of intentionally useless inventions.</p>
         </div>
-        <div className="search-container">
-          <input type="text" className="search-bar" placeholder="Search products..." />
-        </div>
+        <form className="search-container" onSubmit={(event) => event.preventDefault()}>
+          <input
+            type="text"
+            className="search-bar"
+            placeholder="Search products..."
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            disabled={!isServerReady}
+          />
+          <button className="search-btn" type="submit" disabled={!isServerReady}>
+            Search
+          </button>
+        </form>
         <button className="theme-toggle" onClick={toggleTheme}>
           {theme === 'dark' ? '🌙' : '☀️'}
         </button>
@@ -94,7 +138,7 @@ function App() {
         <section className="product-section">
           <div className="section-header">
             <h2>Some of our Stupid Ideas </h2>
-            <button className="refresh-btn" onClick={refreshProducts} disabled={isLoading}>
+            <button className="refresh-btn" onClick={refreshProducts} disabled={!isServerReady || isLoading}>
               {isLoading ? 'Refreshing...' : 'Refresh Products'}
             </button>
           </div>
@@ -121,6 +165,13 @@ function App() {
       <footer className="footer">
         <p>© 2026 StupidDesigns.com. All rights reserved. Not that anyone actually wants them.</p>
       </footer>
+      {statusVisible && (
+        <div className={`status-toast ${serverStatus}`}>
+          {serverStatus === 'connecting' && 'Connecting to server...'}
+          {serverStatus === 'connected' && 'Connected to server'}
+          {serverStatus === 'failed' && 'Unable to connect to server'}
+        </div>
+      )}
     </div>
   );
 }
