@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './App.css';
+import Search from './Search';
 
 const DATA = [
   { id: 22, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
@@ -11,6 +12,8 @@ const DATA = [
 
 function App() {
   const [theme, setTheme] = useState('dark');
+  const [currentPage, setCurrentPage] = useState('main');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const getRandomExhibit = () => DATA[Math.floor(Math.random() * DATA.length)];
   const initialExhibit = getRandomExhibit();
@@ -19,10 +22,18 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [serverStatus, setServerStatus] = useState('connecting');
   const [statusVisible, setStatusVisible] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setCurrentPage('search');
+  };
+
+  const handleBackToMain = () => {
+    setCurrentPage('main');
   };
 
   const normalizeApiProduct = (product) => ({
@@ -96,6 +107,17 @@ function App() {
     ? ['#7D64FF', '#3EA6FF', '#9FFF7D', '#FF9A56']
     : ['#6f42c1', '#0d6efd', '#198754', '#fd7e14'];
 
+  if (currentPage === 'search') {
+    return (
+      <Search
+        theme={theme}
+        toggleTheme={toggleTheme}
+        searchQuery={searchQuery}
+        onBackClick={handleBackToMain}
+      />
+    );
+  }
+
   return (
     <div className={`app ${theme}`}>
       <header className="header">
@@ -103,7 +125,7 @@ function App() {
           <div className="logo"><span><s> Practically</s></span> <span className="highlight"> Stupidly</span> Designed Products</div>
           <p className="brand-subtitle">Personally curated list of intentionally useless inventions.</p>
         </div>
-        <form className="search-container" onSubmit={(event) => event.preventDefault()}>
+        <form className="search-container" onSubmit={handleSearch}>
           <input
             type="text"
             className="search-bar"
