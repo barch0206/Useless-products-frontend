@@ -54,13 +54,13 @@ input {
   align-items: center;
   gap: 24px;
   padding: 20px 40px;
-  background: rgba(10, 15, 24, 0.86);
+  background: linear-gradient(135deg, rgba(10, 15, 24, 0.9), rgba(20, 25, 35, 0.9));
   backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border);
 }
 
 .light .header {
-  background: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
 }
 
 .header-brand {
@@ -77,9 +77,24 @@ input {
   text-shadow: 0 0 10px rgba(13, 110, 253, 0.5);
 }
 
+.logo .highlight {
+  color: #00bfff;
+  text-shadow: 0 0 15px rgba(0, 191, 255, 0.8);
+}
+
+.logo s {
+  text-decoration-line: line-through;
+  text-decoration-thickness: 0.6px;
+}
+
 .light .logo {
   text-shadow: 0 0 10px rgba(13, 110, 253, 0.5);
   color: #000;
+}
+
+.light .logo .highlight {
+  color: #5dade2;
+  text-shadow: 0 0 10px rgba(93, 173, 226, 0.4);
 }
 
 .logo span {
@@ -155,19 +170,19 @@ main {
 
 .exhibit-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
   gap: 32px;
   align-items: start;
   padding: 40px;
-  border: 1px solid var(--border);
+  border: 2px solid rgba(0, 191, 255, 0.4);
   border-radius: 28px;
   background: var(--panel);
-  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.18), 0 0 20px rgba(13, 110, 253, 0.3);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.18), 0 0 30px rgba(0, 191, 255, 0.5);
   transition: var(--transition);
 }
 
 .light .exhibit-card {
-  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.1), 0 0 20px rgba(13, 110, 253, 0.2);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.1), 0 0 30px rgba(0, 191, 255, 0.4);
 }
 
 .exhibit-copy {
@@ -179,13 +194,13 @@ main {
   display: inline-flex;
   padding: 10px 16px;
   border-radius: 999px;
-  background: var(--accent);
+  background: #5dade2;
   color: #fff;
   text-transform: uppercase;
   letter-spacing: 0.18em;
   font-size: 0.9rem;
   font-weight: 700;
-  box-shadow: 0 0 10px rgba(13, 110, 253, 0.5);
+  box-shadow: 0 0 15px rgba(0, 191, 255, 0.6);
 }
 
 .exhibit-copy h1 {
@@ -264,21 +279,19 @@ main {
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 24px;
 }
 
 .product-card {
   display: grid;
   gap: 20px;
-  padding: 24px;
-  border: 1px solid transparent;
+  padding: 20px;
+  border: 4px solid transparent;
   border-radius: 24px;
   background: rgba(15, 23, 42, 0.92);
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.14);
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-  border-left-width: 6px;
-  border-left-style: solid;
 }
 
 .light .product-card {
@@ -325,7 +338,7 @@ main {
 
 .product-name {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -367,20 +380,12 @@ main {
   }
 }
 
-@media (max-width: 640px) {
-  .header {
-    padding: 18px 20px;
+@media (max-width: 480px) {
+  .logo {
+    font-size: 1.1rem;
   }
 
-  main {
-    padding: 24px 20px 60px;
-  }
-
-  .exhibit-card {
-    padding: 28px;
-  }
-
-  .product-card {
-    padding: 20px;
+  .product-grid {
+    grid-template-columns: 1fr;
   }
 }

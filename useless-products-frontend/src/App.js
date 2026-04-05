@@ -2,27 +2,62 @@ import React, { useState } from 'react';
 import './App.css';
 
 const DATA = [
-  { id: 1, name: "Waterproof Towel", desc: "Stay wet efficiently. Our hydrophobic fibers ensure the towel never absorbs a drop, leaving you as soaked as the moment you stepped out.", img: "https://images.unsplash.com/photo-1616627188280-d0efecf6a67a?q=80&w=800" },
-  { id: 2, name: "Solar Flashlight", desc: "A revolution in eco-lighting. Works perfectly in broad daylight. Automatically deactivates in darkness to save energy.", img: "https://images.unsplash.com/photo-1590244944866-44b58e3c02d6?q=80&w=800" },
-  { id: 3, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://images.unsplash.com/photo-1516662463776-dfb3047bb0bc?q=80&w=800" },
-  { id: 4, name: "Glass Hammer", desc: "The ultimate aesthetic tool. Features a transparent handle and head. Guaranteed to shatter on first impact.", img: "https://images.unsplash.com/photo-1586864387917-f58a4b69d9df?q=80&w=800" },
-  { id: 5, name: "Screenless Phone", desc: "Reconnect with reality. A premium titanium block with zero distractions. No battery required.", img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=800" },
+  { id: 3, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
+  { id: 1, name: "Waterproof Towel", desc: "Stay wet efficiently. Our hydrophobic fibers ensure the towel never absorbs a drop, leaving you as soaked as the moment you stepped out.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
+  { id: 2, name: "Solar Flashlight", desc: "A revolution in eco-lighting. Works perfectly in broad daylight. Automatically deactivates in darkness to save energy.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
+  { id: 4, name: "Glass Hammer", desc: "The ultimate aesthetic tool. Features a transparent handle and head. Guaranteed to shatter on first impact.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
+  { id: 5, name: "Screenless Phone", desc: "Reconnect with reality. A premium titanium block with zero distractions. No battery required.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
 ];
 
 function App() {
   const [theme, setTheme] = useState('dark');
-  const [products, setProducts] = useState(DATA.slice(1));
+
+  const getRandomExhibit = () => DATA[Math.floor(Math.random() * DATA.length)];
+  const initialExhibit = getRandomExhibit();
+  const [exhibit] = useState(initialExhibit);
+  const [products, setProducts] = useState(() => DATA.filter(p => p.id !== initialExhibit.id));
+  const [isLoading, setIsLoading] = useState(false);
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
-  const refreshProducts = () => {
-    const shuffled = [...DATA.slice(1)].sort(() => Math.random() - 0.5);
-    setProducts(shuffled);
-  };
+  const normalizeApiProduct = (product) => ({
+    id: product.id,
+    name: product.productName ?? product.name,
+    desc: product.description ?? product.desc,
+    img: product.imagePath?.startsWith('http')
+      ? product.imagePath
+      : `https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/${product.imagePath}`,
+  });
 
-  const exhibit = DATA[0];
+  const refreshProducts = async () => {
+    if (!exhibit) return;
+
+    setIsLoading(true);
+    try {
+      const response = await fetch(
+        `https://useless-products-backend.onrender.com/api/v1/products/random?total=8&excludeId=${exhibit.id}`
+      );
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch products: ${response.status} ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      const fetchedProducts = Array.isArray(data.products)
+        ? data.products.map(normalizeApiProduct)
+        : [];
+
+      setProducts(fetchedProducts);
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      const fallback = [...DATA.filter(p => p.id !== exhibit.id)].sort(() => Math.random() - 0.5);
+      setProducts(fallback);
+    } finally {
+      setIsLoading(false);
+    }
+  };
   const borderColors = theme === 'dark'
     ? ['#7D64FF', '#3EA6FF', '#9FFF7D', '#FF9A56']
     : ['#6f42c1', '#0d6efd', '#198754', '#fd7e14'];
@@ -31,17 +66,15 @@ function App() {
     <div className={`app ${theme}`}>
       <header className="header">
         <div className="header-brand">
-          <div className="logo">Stupidly Designed <span>Products</span></div>
-          <p className="brand-subtitle">Personally curated listings of intentionally useless products.</p>
+          <div className="logo"><span><s> Practically </s></span> <span className="highlight">Stupidly</span> Designed Products</div>
+          <p className="brand-subtitle">Personally curated list of intentionally useless products.</p>
         </div>
-        <div className="header-actions">
-          <button className="theme-toggle" onClick={toggleTheme}>
-            {theme === 'dark' ? '🌙' : '☀️'}
-          </button>
-          <div className="search-container">
-            <input type="text" className="search-bar" placeholder="Search products..." />
-          </div>
+        <div className="search-container">
+          <input type="text" className="search-bar" placeholder="Search products..." />
         </div>
+        <button className="theme-toggle" onClick={toggleTheme}>
+          {theme === 'dark' ? '🌙' : '☀️'}
+        </button>
       </header>
 
       <main>
@@ -60,8 +93,10 @@ function App() {
 
         <section className="product-section">
           <div className="section-header">
-            <h2>More Useless Products</h2>
-            <button className="refresh-btn" onClick={refreshProducts}>Refresh</button>
+            <h2>Some of our Stupid Ideas </h2>
+            <button className="refresh-btn" onClick={refreshProducts} disabled={isLoading}>
+              {isLoading ? 'Refreshing...' : 'Refresh Products'}
+            </button>
           </div>
           <div className="product-grid">
             {products.map((product, index) => (
@@ -84,7 +119,7 @@ function App() {
       </main>
 
       <footer className="footer">
-        <p>© 2026 STUPID DESIGNS GLOBAL — NO RIGHTS RESERVED.</p>
+        <p>© 2026 StupidDesigns.com. All rights reserved. Not that anyone actually wants them.</p>
       </footer>
     </div>
   );
