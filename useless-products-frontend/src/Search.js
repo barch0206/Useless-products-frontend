@@ -51,7 +51,7 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
     // 2. Fetch Logic
     const fetchSearchResults = useCallback(async (query, signal) => {
         const trimmedQuery = query?.trim();
-        if (!trimmedQuery || trimmedQuery===lastSearchTerm.current) return;
+        if (!trimmedQuery || trimmedQuery === lastSearchTerm.current) return;
 
         setIsLoading(true);
         setCurrentTerm(trimmedQuery);
@@ -168,7 +168,7 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
                         </div>
 
                         <button className="back-btn" onClick={onBackClick}>
-                            ← Back to Main
+                            ← Back to Main Page
                         </button>
                     </div>
                 </section>
