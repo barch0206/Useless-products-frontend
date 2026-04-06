@@ -429,6 +429,8 @@ main {
 
 @media (max-width: 960px) {
   .header {
+    position: relative;
+    top: auto;
     flex-wrap: wrap;
     align-items: center;
   }
