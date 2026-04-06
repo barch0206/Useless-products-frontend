@@ -22,6 +22,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [serverStatus, setServerStatus] = useState('connecting');
   const [statusVisible, setStatusVisible] = useState(true);
+  const isServerReady = serverStatus === 'connected';
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
@@ -51,8 +52,6 @@ function App() {
         : null,
     };
   };
-
-  const isServerReady = serverStatus === 'connected';
 
   useEffect(() => {
     let successTimer;
@@ -151,7 +150,7 @@ function App() {
             disabled={!isServerReady}
           />
           <button className="search-btn" type="submit" disabled={!isServerReady}>
-            Search
+            {serverStatus === 'connecting' ? "Loading.." : "Search"}
           </button>
         </form>
         <button className="theme-toggle" onClick={toggleTheme}>
@@ -176,8 +175,14 @@ function App() {
         <section className="product-section">
           <div className="section-header">
             <h2>Some of our Stupid Ideas </h2>
-            <button className="refresh-btn" onClick={refreshProducts} disabled={!isServerReady || isLoading}>
-              {isLoading ? 'Refreshing...' : 'Refresh Products'}
+            <button
+              className="refresh-btn"
+              onClick={refreshProducts}
+              disabled={!isServerReady || isLoading}
+            >
+              {serverStatus === 'connecting'
+                ? 'Loading...'
+                : (isLoading ? 'Refreshing...' : 'See More Products')}
             </button>
           </div>
           <div className="product-grid">
@@ -213,9 +218,9 @@ function App() {
       </footer>
       {statusVisible && (
         <div className={`status-toast ${serverStatus}`}>
-          {serverStatus === 'connecting' && 'Connecting to warehouse...'}
-          {serverStatus === 'connected' && 'Connected to warehouse'}
-          {serverStatus === 'failed' && 'Unable to connect to warehouse.'}
+          {serverStatus === 'connecting' && 'Connecting to servers...'}
+          {serverStatus === 'connected' && 'Connected to server'}
+          {serverStatus === 'failed' && 'Unable to connect to server.'}
         </div>
       )}
     </div>
