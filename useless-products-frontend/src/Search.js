@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import './Search.css';
 
 /**
- * PRODUCTION-GRADE CONFIGURATION
  * Constants placed outside to prevent re-allocation and dependency issues.
  */
 const SEARCH_MESSAGES = [
@@ -17,13 +16,13 @@ const SEARCH_MESSAGES = [
 
 const SUPABASE_STORAGE_URL = 'https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/';
 
-function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
+function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }) {
     // 1. State Management
     const [localQuery, setLocalQuery] = useState(searchQuery);
     const [searchResults, setSearchResults] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [currentTerm, setCurrentTerm] = useState(searchQuery);
-    const lastSearchTerm = useRef(searchQuery); // Tracks the last successful query
+    const lastSearchTerm = useRef(""); // Tracks the last successful query
 
     // FIXED: Use state to hold the random message so it persists 
     // and doesn't require searchResults as a dependency.
@@ -47,6 +46,10 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
                 : null,
         };
     }, []);
+
+    useEffect(() => {
+        setLocalQuery(searchQuery);
+    }, [searchQuery]);
 
     // 2. Fetch Logic
     const fetchSearchResults = useCallback(async (query, signal) => {
@@ -88,12 +91,13 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
     // 3. UI Helpers
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (typeof setSearchQuery === 'function') {
+            setSearchQuery(localQuery);
+        }
         fetchSearchResults(localQuery);
     };
 
-    /**
-     * Memorized Border Colors
-     */
+
     /**
          * Soothing Border Colors (Muted Palette)
          * Dark Mode: Deep, desaturated jewel tones.
@@ -119,7 +123,7 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
                 '#98c1d9'  // Pastel Cerulean
             ];
 
-        // Fisher-Yates Shuffle for a truly random, non-biased distribution
+        // Fisher-Yates Shuffle for randomizing the order of colors each render
         const shuffled = [...soothingColors];
         for (let i = shuffled.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -135,7 +139,7 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
                         <span><s>Practically</s></span>
                         <span className="highlight"> Stupidly</span> Designed Products
                     </div>
-                    <p className="brand-subtitle">Personally curated list of intentionally useless inventions.</p>
+                    <p className="brand-subtitle">A Personally curated list of intentionally useless inventions.</p>
                 </div>
                 <form className="search-container" onSubmit={handleSubmit}>
                     <input
@@ -168,7 +172,7 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
                         </div>
 
                         <button className="back-btn" onClick={onBackClick}>
-                            ← Back to Main Page
+                            Return to Gallery
                         </button>
                     </div>
                 </section>
