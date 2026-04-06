@@ -128,6 +128,7 @@ function App() {
         theme={theme}
         toggleTheme={toggleTheme}
         searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
         onBackClick={handleBackToMain}
       />
     );

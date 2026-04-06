@@ -16,7 +16,7 @@ const SEARCH_MESSAGES = [
 
 const SUPABASE_STORAGE_URL = 'https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/';
 
-function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
+function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }) {
     // 1. State Management
     const [localQuery, setLocalQuery] = useState(searchQuery);
     const [searchResults, setSearchResults] = useState([]);
@@ -91,6 +91,9 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
     // 3. UI Helpers
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (typeof setSearchQuery === 'function') {
+            setSearchQuery(localQuery);
+        }
         fetchSearchResults(localQuery);
     };
 
@@ -136,7 +139,7 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick }) {
                         <span><s>Practically</s></span>
                         <span className="highlight"> Stupidly</span> Designed Products
                     </div>
-                    <p className="brand-subtitle">Personally curated list of intentionally useless inventions.</p>
+                    <p className="brand-subtitle">A Personally curated list of intentionally useless inventions.</p>
                 </div>
                 <form className="search-container" onSubmit={handleSubmit}>
                     <input
