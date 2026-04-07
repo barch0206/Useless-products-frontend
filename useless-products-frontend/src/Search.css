@@ -165,3 +165,22 @@
     background: rgba(0, 0, 0, 0.03);
     border-color: rgba(0, 0, 0, 0.1);
 }
+
+/* Center the bottom button container */
+.view-more-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 48px;
+    padding-bottom: 20px;
+}
+
+/* Make the bottom button slightly larger */
+.view-more-btn {
+    padding: 16px 32px;
+    font-size: 1.1rem;
+    box-shadow: 0 10px 20px rgba(13, 110, 253, 0.2);
+}
+
+.view-more-btn:active {
+    transform: translateY(2px);
+}

@@ -97,6 +97,13 @@ function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }
         fetchSearchResults(localQuery);
     };
 
+    const scrollToTop = () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    };
+
 
     /**
          * Soothing Border Colors (Muted Palette)
@@ -131,6 +138,7 @@ function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }
         }
         return shuffled;
     }, [theme]);
+
     return (
         <div className={`app ${theme}`}>
             <header className="header">
@@ -212,6 +220,17 @@ function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }
                             ))}
                         </div>
                     )}
+                    {searchResults.length > 0 && (
+                        <div className="view-more-container">
+                            <button
+                                className="back-btn view-more-btn"
+                                onClick={scrollToTop}
+                            >
+                                Back to Top
+                            </button>
+                        </div>
+                    )}
+
                 </section>
             </main>
 

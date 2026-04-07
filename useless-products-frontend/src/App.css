@@ -310,10 +310,12 @@ main {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 24px;
+  align-items: start;
 }
 
 .product-card {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
   padding: 20px;
   border: 2px solid transparent;
@@ -343,6 +345,7 @@ main {
   overflow: hidden;
   border-radius: 20px;
   background: #090b10;
+  flex-shrink: 0;
 }
 
 .light .image-container {
@@ -361,8 +364,10 @@ main {
 }
 
 .product-copy {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
+  justify-content: flex-start;
 }
 
 .product-name {
@@ -528,4 +533,43 @@ main {
 .light .no-image-fallback {
   background: rgba(0, 0, 0, 0.03);
   border-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Center the bottom button container */
+.view-more-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 48px;
+  padding-bottom: 20px;
+}
+
+/* Make the bottom button slightly larger and more "heroic" */
+.view-more-btn {
+  padding: 16px 32px;
+  font-size: 1.1rem;
+  box-shadow: 0 10px 20px rgba(13, 110, 253, 0.2);
+}
+
+.view-more-btn:active {
+  transform: translateY(2px);
+}
+
+/* Ensure the status toast looks okay during retries */
+.status-toast.failed {
+  border: 1px solid rgba(220, 53, 69, 0.4);
+  animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-red {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+  }
 }

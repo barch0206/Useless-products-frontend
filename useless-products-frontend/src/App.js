@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import './App.css';
 import Search from './Search';
 
@@ -6,7 +6,7 @@ const DATA = [
   { id: 22, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
   { id: 2, name: "Waterproof Towel", desc: "Stay wet efficiently. Our hydrophobic fibers ensure the towel never absorbs a drop, leaving you as soaked as the moment you stepped out.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/lucid-origin_A_waterproof_towel._The_towel_looks_like_it_is_scared_of_water_and_running_away_-0.jpg" },
   { id: 21, name: "Solar Flashlight", desc: "A revolution in eco-lighting. Works perfectly in broad daylight. Automatically deactivates in darkness to save energy.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/pexels-leondark-18678168.jpg" },
-  { id: 28, name: "Glass Hammer", desc: "The ultimate aesthetic tool. Features a transparent handle and head. Guaranteed to shatter on first impact.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/IMG_20260405_200259.png" },
+  { id: 28, name: "Glass Hammer", desc: "The ultimate aesthetic tool. Features a transparent glass handle and head. Guaranteed to shatter on first impact.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/IMG_20260405_200259.png" },
   { id: 23, name: "Screenless Phone", desc: "Reconnect with reality. A premium titanium block with zero distractions. No battery required.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_retrofuturistic_smartphone_with_a_distinctive_d_0.jpg" },
 ];
 
@@ -21,8 +21,10 @@ function App() {
   const [products, setProducts] = useState(() => DATA.filter(p => p.id !== initialExhibit.id));
   const [isLoading, setIsLoading] = useState(false);
   const [serverStatus, setServerStatus] = useState('connecting');
+  const statusRef = useRef(serverStatus);
   const [statusVisible, setStatusVisible] = useState(true);
   const isServerReady = serverStatus === 'connected';
+  const productsSectionRef = useRef(null);
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
@@ -54,36 +56,62 @@ function App() {
   };
 
   useEffect(() => {
+    statusRef.current = serverStatus;
+  }, [serverStatus]);
+
+  useEffect(() => {
     let successTimer;
+    let retryTimer;
+    let controller = new AbortController(); // To cancel pending fetches
+
     const checkHealth = async () => {
-      setServerStatus('connecting');
-      setStatusVisible(true);
+      // 1. FORGET THE PAST: Clear all timers and abort any pending fetch
+      window.clearTimeout(retryTimer);
+      window.clearTimeout(successTimer);
+      controller.abort();
+      controller = new AbortController(); // Create a fresh one for this attempt
+
+      // 2. Set UI to connecting ONLY if we aren't already connected
+      if (statusRef.current !== 'connected') {
+        setServerStatus('connecting');
+        setStatusVisible(true);
+      }
 
       try {
-        const response = await fetch('https://useless-products-backend.onrender.com/api/v1/health');
+        const response = await fetch('https://useless-products-backend.onrender.com/api/v1/health', {
+          signal: controller.signal // Link the fetch to our "cancel" button
+        });
+
         if (response.ok) {
           setServerStatus('connected');
           successTimer = window.setTimeout(() => setStatusVisible(false), 10000);
         } else {
-          setServerStatus('failed');
+          throw new Error("Server Response Error");
         }
       } catch (error) {
-        console.error('Health check failed:', error);
+        // 3. Only handle actual errors, ignore the ones we triggered via .abort()
+        if (error.name === 'AbortError') return;
+
+        console.log("Attempt failed, trying again in 20s...");
         setServerStatus('failed');
+        setStatusVisible(true);
+
+        // 4. Schedule the next fresh start
+        retryTimer = window.setTimeout(checkHealth, 20000);
       }
     };
 
     checkHealth();
+
     return () => {
-      if (successTimer) {
-        window.clearTimeout(successTimer);
-      }
+      window.clearTimeout(successTimer);
+      window.clearTimeout(retryTimer);
+      controller.abort();
     };
   }, []);
 
   const refreshProducts = async () => {
     if (!exhibit || !isServerReady || isLoading) return;
-    if (!exhibit) return;
     const controller = new AbortController();
     setIsLoading(true);
     try {
@@ -108,6 +136,13 @@ function App() {
       setProducts(fallback);
     } finally {
       setIsLoading(false);
+      if (productsSectionRef.current) {
+        const topPosition = productsSectionRef.current.getBoundingClientRect().top + window.scrollY - 100;
+        window.scrollTo({
+          top: topPosition,
+          behavior: 'smooth'
+        });
+      }
     }
   };
   const shuffledBorderColors = useMemo(() => {
@@ -173,7 +208,7 @@ function App() {
           </div>
         </section>
 
-        <section className="product-section">
+        <section className="product-section" ref={productsSectionRef}>
           <div className="section-header">
             <h2>Some of our Stupid Ideas </h2>
             <button
@@ -183,7 +218,7 @@ function App() {
             >
               {serverStatus === 'connecting'
                 ? 'Loading...'
-                : (isLoading ? 'Refreshing...' : 'See More Products')}
+                : (isLoading ? 'Refreshing...' : 'View More Products')}
             </button>
           </div>
           <div className="product-grid">
@@ -210,6 +245,16 @@ function App() {
                 </div>
               </article>
             ))}
+          </div>
+
+          <div className="view-more-container">
+            <button
+              className="refresh-btn view-more-btn"
+              onClick={refreshProducts}
+              disabled={!isServerReady || isLoading}
+            >
+              {isLoading ? 'Procuring more junk...' : 'View More Products'}
+            </button>
           </div>
         </section>
       </main>
