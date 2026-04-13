@@ -1,6 +1,9 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import './App.css';
 import Search from './Search';
+import ReactGA from "react-ga4";
+
+ReactGA.initialize("G-C67B34V4C0");
 
 const DATA = [
   { id: 22, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
@@ -39,6 +42,8 @@ function App() {
     setCurrentPage('main');
   };
 
+  
+
   const normalizeApiProduct = (product) => {
     // 1. Safety check: If 'product' itself is null/undefined, return a safe object
     if (!product) return { id: Math.random(), name: "Unknown Glitch", desc: "This product is so useless it doesn't even exist.", img: "" };
@@ -58,6 +63,15 @@ function App() {
   useEffect(() => {
     statusRef.current = serverStatus;
   }, [serverStatus]);
+
+useEffect(() => {
+    // Send a pageview whenever currentPage changes
+    ReactGA.send({ 
+      hitType: "pageview", 
+      page: currentPage === 'main' ? '/home' : '/search',
+      title: currentPage === 'main' ? 'Home Page' : 'Search Page'
+    });
+  }, [currentPage]);
 
   useEffect(() => {
     let successTimer;
