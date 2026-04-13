@@ -3,7 +3,7 @@ import './App.css';
 import Search from './Search';
 import ReactGA from "react-ga4";
 
-ReactGA.initialize("G-C67B34V4C0");
+ReactGA.initialize("G-TSE430Z7X7");
 
 const DATA = [
   { id: 22, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
@@ -42,7 +42,7 @@ function App() {
     setCurrentPage('main');
   };
 
-  
+
 
   const normalizeApiProduct = (product) => {
     // 1. Safety check: If 'product' itself is null/undefined, return a safe object
@@ -64,10 +64,10 @@ function App() {
     statusRef.current = serverStatus;
   }, [serverStatus]);
 
-useEffect(() => {
+  useEffect(() => {
     // Send a pageview whenever currentPage changes
-    ReactGA.send({ 
-      hitType: "pageview", 
+    ReactGA.send({
+      hitType: "pageview",
       page: currentPage === 'main' ? '/home' : '/search',
       title: currentPage === 'main' ? 'Home Page' : 'Search Page'
     });
