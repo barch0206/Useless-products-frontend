@@ -1,0 +1,246 @@
+.confirmation-header-section {
+    margin-top: 16px;
+    margin-bottom: 48px;
+}
+
+.confirmation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 40px;
+    border: 2px solid rgba(0, 191, 255, 0.4);
+    border-radius: 28px;
+    background: var(--panel);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.18), 0 0 30px rgba(0, 191, 255, 0.5);
+}
+
+.light .confirmation-header {
+    border-color: rgba(0, 123, 255, 0.2);
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.08), 0 0 20px rgba(0, 123, 255, 0.15);
+}
+
+.confirmation-header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.light .confirmation-header h1 {
+    color: #1a1a1a;
+}
+
+.confirmation-subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+.confirmation-content {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.confirmation-card {
+    padding: 60px 48px;
+    border: 2px dashed rgba(0, 191, 255, 0.4);
+    border-radius: 28px;
+    background: var(--panel);
+    text-align: center;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.success-icon {
+    font-size: 5rem;
+    margin-bottom: 24px;
+    animation: bounce 0.6s ease;
+}
+
+@keyframes bounce {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.confirmation-card h2 {
+    margin: 0 0 32px 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.light .confirmation-card h2 {
+    color: #1a1a1a;
+}
+
+.order-details {
+    margin-bottom: 32px;
+    padding: 24px;
+    border: 1px solid rgba(0, 191, 255, 0.3);
+    border-radius: 16px;
+    background: rgba(0, 191, 255, 0.05);
+}
+
+.order-number {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--muted);
+}
+
+.order-id {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #00bfff;
+    font-family: 'Courier New', monospace;
+}
+
+.items-summary {
+    margin-bottom: 36px;
+    text-align: left;
+}
+
+.items-summary h3 {
+    margin: 0 0 16px 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.items-table {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.items-row {
+    display: grid;
+    grid-template-columns: 2.5fr 0.8fr 1fr 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.items-header {
+    font-weight: 700;
+    color: var(--text);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 8px;
+}
+
+.items-row span {
+    font-size: 0.98rem;
+    color: var(--muted);
+}
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: rgba(0, 191, 255, 0.08);
+    border: 1px solid rgba(0, 191, 255, 0.15);
+    font-size: 1.05rem;
+    color: var(--text);
+}
+
+.order-message {
+    margin-bottom: 40px;
+}
+
+.order-message p {
+    margin: 0;
+    line-height: 1.8;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.continue-shopping-btn {
+    padding: 14px 32px;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .confirmation-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+        gap: 16px;
+    }
+
+    .confirmation-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .back-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .confirmation-card {
+        padding: 40px 24px;
+    }
+
+    .success-icon {
+        font-size: 3rem;
+        margin-bottom: 16px;
+    }
+
+    .confirmation-card h2 {
+        font-size: 1.5rem;
+        margin-bottom: 24px;
+    }
+
+    .order-details {
+        padding: 16px;
+    }
+
+    .order-number {
+        font-size: 1rem;
+    }
+
+    .order-id {
+        font-size: 1.3rem;
+    }
+
+    .order-message p {
+        font-size: 0.95rem;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .continue-shopping-btn {
+        width: 100%;
+    }
+}

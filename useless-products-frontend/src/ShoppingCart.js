@@ -25,7 +25,7 @@ const saveCartObject = (cart) => {
     window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
 };
 
-function ShoppingCart({ theme, onBackClick, onCartUpdated }) {
+function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick }) {
     const [cartItems, setCartItems] = useState([]);
 
     useEffect(() => {
@@ -131,8 +131,8 @@ function ShoppingCart({ theme, onBackClick, onCartUpdated }) {
                                     <span>Total</span>
                                     <span>{formatPrice(totalPrice)}</span>
                                 </p>
-                                <button className="refresh-btn" disabled>
-                                    Checkout (coming soon)
+                                <button className="refresh-btn" onClick={onPlaceOrderClick}>
+                                    Proceed to Checkout
                                 </button>
                             </div>
                         </div>
