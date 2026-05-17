@@ -1,9 +1,113 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import './App.css';
 import Search from './Search';
+import AboutUs from './AboutUs';
+import ShoppingCart from './ShoppingCart';
+import AllProducts from './AllProducts';
 import ReactGA from "react-ga4";
 
 ReactGA.initialize("G-TSE430Z7X7");
+
+const CART_STORAGE_KEY = 'uselessProductsCart';
+
+const loadSessionCart = () => {
+  if (typeof window === 'undefined') return {};
+  try {
+    return JSON.parse(window.sessionStorage.getItem(CART_STORAGE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+};
+
+const saveSessionCart = (cart) => {
+  if (typeof window === 'undefined') return;
+  window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+};
+
+const getAbsurdPrice = () => Math.floor(Math.random() * 1000001);
+
+const formatPrice = (value) => {
+  return value.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  });
+};
+
+const MENU_ITEMS = [
+  { page: 'main', label: 'Home Page' },
+  { page: 'all', label: 'View All Products' },
+  { page: 'search', label: 'Search Page' },
+  { page: 'about', label: 'About Us' },
+  { page: 'cart', label: 'Shopping Cart' },
+];
+
+function Header({ theme, currentPage, searchQuery, setSearchQuery, onSearch, toggleTheme, menuOpen, toggleMenu, onNavigate, isServerReady, serverStatus, cartQuantity }) {
+  return (
+    <header className="header">
+      <div className="header-brand">
+        <div className="logo"><span><s> Practically</s></span> <span className="highlight"> Stupidly</span> Designed Products</div>
+        <p className="brand-subtitle">A Personally curated list of intentionally useless inventions.</p>
+      </div>
+
+      <form className="search-container" onSubmit={onSearch}>
+        <input
+          type="text"
+          className="search-bar"
+          placeholder="Search products..."
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          disabled={!isServerReady}
+        />
+        <button className="search-btn" type="submit" disabled={!isServerReady}>
+          {serverStatus === 'connecting' ? "Loading.." : "Search"}
+        </button>
+      </form>
+
+      <div className="header-actions">
+        <button
+          type="button"
+          className="cart-toggle"
+          aria-label="View shopping cart"
+          onClick={() => onNavigate('cart')}
+        >
+          <span className="cart-icon" aria-hidden="true">🛒</span>
+          <span className="cart-count">{cartQuantity}</span>
+        </button>
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-expanded={menuOpen}
+          aria-label="Toggle navigation menu"
+          onClick={toggleMenu}
+        >
+          <span className="menu-icon" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="menu-label">Menu</span>
+        </button>
+        <button className="theme-toggle" onClick={toggleTheme}>
+          {theme === 'dark' ? '🌙' : '☀️'}
+        </button>
+      </div>
+
+      <nav className={`nav-menu ${menuOpen ? 'open' : ''}`} aria-hidden={!menuOpen}>
+        {MENU_ITEMS.map((item) => (
+          <button
+            key={item.page}
+            type="button"
+            className={`nav-link ${currentPage === item.page ? 'active' : ''}`}
+            onClick={() => onNavigate(item.page)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+    </header>
+  );
+}
 
 const DATA = [
   { id: 22, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
@@ -17,6 +121,13 @@ function App() {
   const [theme, setTheme] = useState('dark');
   const [currentPage, setCurrentPage] = useState('main');
   const [searchQuery, setSearchQuery] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [quantityById, setQuantityById] = useState({});
+  const [cartMessage, setCartMessage] = useState('');
+  const [cartQuantity, setCartQuantity] = useState(() => {
+    const cart = loadSessionCart();
+    return Object.values(cart).reduce((total, item) => total + Number(item.quantity || 0), 0);
+  });
 
   const getRandomExhibit = () => DATA[Math.floor(Math.random() * DATA.length)];
   const initialExhibit = getRandomExhibit();
@@ -29,6 +140,47 @@ function App() {
   const isServerReady = serverStatus === 'connected';
   const productsSectionRef = useRef(null);
 
+  const productPriceFor = (productId) => {
+    const cart = loadSessionCart();
+    const existing = cart[String(productId)];
+    return existing?.price ?? getAbsurdPrice();
+  };
+
+  const syncCartQuantity = () => {
+    const cart = loadSessionCart();
+    setCartQuantity(Object.values(cart).reduce((total, item) => total + Number(item.quantity || 0), 0));
+  };
+
+  const updateCart = (product, quantity) => {
+    if (!product || quantity < 1) return;
+
+    const id = String(product.id);
+    const cart = loadSessionCart();
+    const existing = cart[id] || {};
+    const unitPrice = existing.price ?? getAbsurdPrice();
+    const quantityToAdd = Number(quantity) || 1;
+
+    cart[id] = {
+      id,
+      name: product.name,
+      desc: product.desc,
+      img: product.img || '',
+      price: unitPrice,
+      quantity: (existing.quantity || 0) + quantityToAdd,
+    };
+
+    saveSessionCart(cart);
+    syncCartQuantity();
+    setQuantityById((prev) => ({ ...prev, [id]: 1 }));
+    setCartMessage(`Added ${quantityToAdd} × ${product.name} at ${formatPrice(unitPrice)} each.`);
+    window.setTimeout(() => setCartMessage(''), 3200);
+  };
+
+  const handleQuantityInput = (productId, value) => {
+    const normalized = Math.max(1, Number(value) || 1);
+    setQuantityById((prev) => ({ ...prev, [productId]: normalized }));
+  };
+
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
   };
@@ -36,13 +188,36 @@ function App() {
   const handleSearch = (event) => {
     event.preventDefault();
     setCurrentPage('search');
+    setMenuOpen(false);
   };
 
   const handleBackToMain = () => {
     setCurrentPage('main');
+    setMenuOpen(false);
   };
 
+  const toggleMenu = () => setMenuOpen((open) => !open);
+  const handleNavigate = (page) => {
+    setCurrentPage(page);
+    setMenuOpen(false);
+  };
 
+  const pageHeader = (
+    <Header
+      theme={theme}
+      currentPage={currentPage}
+      searchQuery={searchQuery}
+      setSearchQuery={setSearchQuery}
+      onSearch={handleSearch}
+      toggleTheme={toggleTheme}
+      menuOpen={menuOpen}
+      toggleMenu={toggleMenu}
+      onNavigate={handleNavigate}
+      isServerReady={isServerReady}
+      serverStatus={serverStatus}
+      cartQuantity={cartQuantity}
+    />
+  );
 
   const normalizeApiProduct = (product) => {
     // 1. Safety check: If 'product' itself is null/undefined, return a safe object
@@ -171,42 +346,67 @@ function App() {
     }
     return shuffled;
   }, [theme]);
+
   if (currentPage === 'search') {
     return (
-      <Search
-        theme={theme}
-        toggleTheme={toggleTheme}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        onBackClick={handleBackToMain}
-      />
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <Search
+          theme={theme}
+          toggleTheme={toggleTheme}
+          searchQuery={searchQuery}
+          onBackClick={handleBackToMain}
+          onCartUpdated={syncCartQuantity}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'all') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <AllProducts
+          theme={theme}
+          onBackClick={handleBackToMain}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'about') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <AboutUs
+          theme={theme}
+          onBackClick={handleBackToMain}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'cart') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <ShoppingCart
+          theme={theme}
+          onBackClick={handleBackToMain}
+          onCartUpdated={syncCartQuantity}
+        />
+      </div>
     );
   }
 
   return (
     <div className={`app ${theme}`}>
-      <header className="header">
-        <div className="header-brand">
-          <div className="logo"><span><s> Practically</s></span> <span className="highlight"> Stupidly</span> Designed Products</div>
-          <p className="brand-subtitle">A Personally curated list of intentionally useless inventions.</p>
+      {pageHeader}
+      {cartMessage && (
+        <div className="cart-toast">
+          {cartMessage}
         </div>
-        <form className="search-container" onSubmit={handleSearch}>
-          <input
-            type="text"
-            className="search-bar"
-            placeholder="Search products..."
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            disabled={!isServerReady}
-          />
-          <button className="search-btn" type="submit" disabled={!isServerReady}>
-            {serverStatus === 'connecting' ? "Loading.." : "Search"}
-          </button>
-        </form>
-        <button className="theme-toggle" onClick={toggleTheme}>
-          {theme === 'dark' ? '🌙' : '☀️'}
-        </button>
-      </header>
+      )}
 
       <main>
         <section className="exhibit-hero">
@@ -215,6 +415,25 @@ function App() {
               <span className="eyebrow">In the spotlight</span>
               <h1>{exhibit.name}</h1>
               <p>{exhibit.desc}</p>
+
+              <div className="hero-purchase-row">
+                <span className="hero-price">{formatPrice(productPriceFor(exhibit.id))}</span>
+                <label className="qty-label">
+                  Qty
+                  <input
+                    type="number"
+                    min="1"
+                    value={quantityById[exhibit.id] ?? 1}
+                    onChange={(event) => handleQuantityInput(exhibit.id, event.target.value)}
+                  />
+                </label>
+                <button
+                  className="add-cart-btn"
+                  onClick={() => updateCart(exhibit, quantityById[exhibit.id] ?? 1)}
+                >
+                  Add to Cart
+                </button>
+              </div>
             </div>
             <div className="exhibit-preview">
               <img src={exhibit.img} alt={exhibit.name} loading="lazy" />
@@ -256,6 +475,27 @@ function App() {
                 <div className="product-copy">
                   <h2 className="product-name">{product.name}</h2>
                   <p className="product-desc">{product.desc}</p>
+                </div>
+
+                <div className="product-footer">
+                  <span className="product-price">{formatPrice(productPriceFor(product.id))}</span>
+                  <div className="product-actions">
+                    <label className="qty-label">
+                      Qty
+                      <input
+                        type="number"
+                        min="1"
+                        value={quantityById[product.id] ?? 1}
+                        onChange={(event) => handleQuantityInput(product.id, event.target.value)}
+                      />
+                    </label>
+                    <button
+                      className="add-cart-btn"
+                      onClick={() => updateCart(product, quantityById[product.id] ?? 1)}
+                    >
+                      Add to Cart
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}

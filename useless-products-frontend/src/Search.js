@@ -15,13 +15,37 @@ const SEARCH_MESSAGES = [
 ];
 
 const SUPABASE_STORAGE_URL = 'https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/';
+const CART_STORAGE_KEY = 'uselessProductsCart';
 
-function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }) {
+const formatPrice = (value) => {
+    return value.toLocaleString('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0,
+    });
+};
+
+const loadCart = () => {
+    if (typeof window === 'undefined') return {};
+    try {
+        return JSON.parse(window.sessionStorage.getItem(CART_STORAGE_KEY) || '{}');
+    } catch {
+        return {};
+    }
+};
+
+const saveCart = (cart) => {
+    if (typeof window === 'undefined') return;
+    window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+};
+
+function Search({ theme, toggleTheme, searchQuery, onBackClick, onCartUpdated }) {
     // 1. State Management
-    const [localQuery, setLocalQuery] = useState(searchQuery);
     const [searchResults, setSearchResults] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [currentTerm, setCurrentTerm] = useState(searchQuery);
+    const [quantityById, setQuantityById] = useState({});
+    const [cartMessage, setCartMessage] = useState('');
     const lastSearchTerm = useRef(""); // Tracks the last successful query
 
     // FIXED: Use state to hold the random message so it persists 
@@ -46,10 +70,6 @@ function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }
                 : null,
         };
     }, []);
-
-    useEffect(() => {
-        setLocalQuery(searchQuery);
-    }, [searchQuery]);
 
     // 2. Fetch Logic
     const fetchSearchResults = useCallback(async (query, signal) => {
@@ -88,20 +108,51 @@ function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }
         return () => controller.abort(); // Cancel request if component unmounts
     }, [searchQuery, fetchSearchResults]);
 
-    // 3. UI Helpers
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        if (typeof setSearchQuery === 'function') {
-            setSearchQuery(localQuery);
-        }
-        fetchSearchResults(localQuery);
-    };
-
     const scrollToTop = () => {
         window.scrollTo({
             top: 0,
             behavior: 'smooth'
         });
+    };
+
+    const getProductPrice = (productId) => {
+        const cart = loadCart();
+        const existing = cart[String(productId)];
+        return existing?.price ?? Math.floor(Math.random() * 1000001);
+    };
+
+    const handleQuantityChange = (productId, value) => {
+        const normalized = Math.max(1, Number(value) || 1);
+        setQuantityById((prev) => ({
+            ...prev,
+            [productId]: normalized,
+        }));
+    };
+
+    const addToCart = (product, quantity) => {
+        if (!product || quantity < 1) return;
+
+        const id = String(product.id);
+        const cart = loadCart();
+        const existing = cart[id] || {};
+        const unitPrice = existing.price ?? getProductPrice(id);
+
+        cart[id] = {
+            id,
+            name: product.name,
+            desc: product.desc,
+            img: product.img || '',
+            price: unitPrice,
+            quantity: (existing.quantity || 0) + quantity,
+        };
+
+        saveCart(cart);
+        if (typeof onCartUpdated === 'function') {
+            onCartUpdated();
+        }
+        setQuantityById((prev) => ({ ...prev, [id]: 1 }));
+        setCartMessage(`Added ${quantity} × ${product.name} at ${formatPrice(unitPrice)} each.`);
+        window.setTimeout(() => setCartMessage(''), 3200);
     };
 
 
@@ -141,29 +192,6 @@ function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }
 
     return (
         <div className={`app ${theme}`}>
-            <header className="header">
-                <div className="header-brand">
-                    <div className="logo">
-                        <span><s>Practically</s></span>
-                        <span className="highlight"> Stupidly</span> Designed Products
-                    </div>
-                    <p className="brand-subtitle">A Personally curated list of intentionally useless inventions.</p>
-                </div>
-                <form className="search-container" onSubmit={handleSubmit}>
-                    <input
-                        type="text"
-                        className="search-bar"
-                        placeholder="Search products..."
-                        value={localQuery}
-                        onChange={(e) => setLocalQuery(e.target.value)}
-                    />
-                    <button className="search-btn" type="submit">Search</button>
-                </form>
-                <button className="theme-toggle" onClick={toggleTheme}>
-                    {theme === 'dark' ? '🌙' : '☀️'}
-                </button>
-            </header>
-
             <main>
                 <section className="search-header-section">
                     <div className="search-info">
@@ -184,6 +212,12 @@ function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }
                         </button>
                     </div>
                 </section>
+
+                {cartMessage && (
+                    <div className="cart-feedback">
+                        {cartMessage}
+                    </div>
+                )}
 
                 <section className="product-section">
                     {searchResults.length === 0 && !isLoading ? (
@@ -215,6 +249,27 @@ function Search({ theme, toggleTheme, searchQuery, setSearchQuery, onBackClick }
                                     <div className="product-copy">
                                         <h2 className="product-name">{product.name}</h2>
                                         <p className="product-desc">{product.desc}</p>
+                                    </div>
+
+                                    <div className="product-footer">
+                                        <span className="product-price">{formatPrice(getProductPrice(product.id))}</span>
+                                        <div className="product-actions">
+                                            <label className="qty-label">
+                                                Qty
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    value={quantityById[product.id] ?? 1}
+                                                    onChange={(event) => handleQuantityChange(product.id, event.target.value)}
+                                                />
+                                            </label>
+                                            <button
+                                                className="add-cart-btn"
+                                                onClick={() => addToCart(product, quantityById[product.id] ?? 1)}
+                                            >
+                                                Add to Cart
+                                            </button>
+                                        </div>
                                     </div>
                                 </article>
                             ))}
