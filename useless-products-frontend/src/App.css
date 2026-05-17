@@ -284,16 +284,24 @@ input {
 
 @media (max-width: 640px) {
   .header {
-    padding: 18px 20px;
-    gap: 16px;
+    position: sticky;
+    overflow: visible;
   }
 
   .nav-menu {
-    top: auto;
-    position: static;
-    transform: none;
-    margin-top: 10px;
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 16px;
+    right: 16px;
+    width: auto;
+
+    grid-template-columns: 1fr;
+
+    margin-top: 0;
+
+    transform: translateY(-10px);
   }
+
 }
 
 .search-container {
@@ -609,7 +617,7 @@ main {
   padding: 12px 18px;
   border: none;
   border-radius: 14px;
-  background:  #00bfff;
+  background: #00bfff;
   color: #fff;
   font-weight: 700;
   cursor: pointer;
@@ -617,7 +625,7 @@ main {
 }
 
 .add-cart-btn:hover {
-  background:  #00bfff;
+  background: #00bfff;
 }
 
 .cart-toast,
