@@ -1,0 +1,85 @@
+.products-header-section {
+    margin-top: 16px;
+    margin-bottom: 48px;
+}
+
+.products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 40px;
+    border: 2px solid rgba(0, 191, 255, 0.4);
+    border-radius: 28px;
+    background: var(--panel);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.18), 0 0 30px rgba(0, 191, 255, 0.5);
+}
+
+.light .products-header {
+    border-color: rgba(0, 123, 255, 0.2);
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.08), 0 0 20px rgba(0, 123, 255, 0.15);
+}
+
+.products-header h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.light .products-header h1 {
+    color: #1a1a1a;
+}
+
+.product-count {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+    .products-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+        gap: 16px;
+    }
+
+    .products-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .back-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+.placeholder-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 50vh;
+    padding: 2rem;
+}
+
+.placeholder-card {
+    max-width: 600px;
+    text-align: center;
+    padding: 3rem 2rem;
+    border-radius: 20px;
+    border: 2px dashed #8b5cf6;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(8px);
+}
+
+.placeholder-card h2 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.placeholder-card p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    opacity: 0.85;
+}

@@ -1,0 +1,158 @@
+.about-header-section {
+    margin-top: 16px;
+    margin-bottom: 48px;
+}
+
+.about-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 40px;
+    border: 2px solid rgba(0, 191, 255, 0.4);
+    border-radius: 28px;
+    background: var(--panel);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.18), 0 0 30px rgba(0, 191, 255, 0.5);
+}
+
+.light .about-header {
+    border-color: rgba(0, 123, 255, 0.2);
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.08), 0 0 20px rgba(0, 123, 255, 0.15);
+}
+
+.about-header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.light .about-header h1 {
+    color: #1a1a1a;
+}
+
+.about-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.mission-card,
+.contact-card {
+    padding: 32px;
+    border-radius: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+    transition: var(--transition);
+}
+
+.mission-card:hover,
+.contact-card:hover {
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+    border-color: rgba(0, 191, 255, 0.3);
+}
+
+.mission-card h2,
+.contact-card h2 {
+    margin: 0 0 16px 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #00bfff;
+}
+
+.mission-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+.contact-links {
+    display: grid;
+    gap: 16px;
+}
+
+.contact-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(0, 191, 255, 0.08);
+    color: #00bfff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+    border: 1px solid rgba(0, 191, 255, 0.2);
+}
+
+.contact-link:hover {
+    background: rgba(0, 191, 255, 0.15);
+    border-color: rgba(0, 191, 255, 0.4);
+    transform: translateX(4px);
+}
+
+.contact-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #00bfff;
+    color: #0c1118;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.light .mission-card h2,
+.light .contact-card h2 {
+    color: #5dade2;
+}
+
+.light .contact-link {
+    background: rgba(93, 173, 226, 0.08);
+    color: #5dade2;
+    border-color: rgba(93, 173, 226, 0.2);
+}
+
+.light .contact-link:hover {
+    background: rgba(93, 173, 226, 0.15);
+    border-color: rgba(93, 173, 226, 0.4);
+}
+
+.light .contact-icon {
+    background: #5dade2;
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .about-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+        gap: 16px;
+    }
+
+    .about-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .back-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .about-content {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .mission-card,
+    .contact-card {
+        padding: 24px;
+    }
+}
