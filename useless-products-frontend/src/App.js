@@ -4,6 +4,10 @@ import Search from './Search';
 import AboutUs from './AboutUs';
 import ShoppingCart from './ShoppingCart';
 import AllProducts from './AllProducts';
+import Checkout from './Checkout';
+import ShippingOptions from './ShippingOptions';
+import OrderConfirmation from './OrderConfirmation';
+import Disclaimer from './Disclaimer';
 import ReactGA from "react-ga4";
 
 ReactGA.initialize("G-TSE430Z7X7");
@@ -201,6 +205,48 @@ function App() {
     setCurrentPage(page);
     setMenuOpen(false);
   };
+  const handlePlaceOrderClick = () => {
+    setCurrentPage('checkout');
+    setMenuOpen(false);
+  };
+
+  // After agreeing to terms, proceed to shipping partner selection
+  const handleProceedToShipping = () => {
+    setCurrentPage('shipping');
+    setMenuOpen(false);
+  };
+
+  // When user picks a shipping partner, go to confirmation
+  const [selectedPartner, setSelectedPartner] = useState(null);
+  const [orderDetails, setOrderDetails] = useState(null);
+
+  const handleShippingSelected = (partner) => {
+    const cartItems = Object.values(loadSessionCart());
+    const placedAt = new Date();
+    const orderNumber = `NAN-${placedAt.getFullYear()}${(placedAt.getMonth() + 1).toString().padStart(2, '0')}${placedAt.getDate().toString().padStart(2, '0')}-${placedAt.getHours().toString().padStart(2, '0')}${placedAt.getMinutes().toString().padStart(2, '0')}-${Math.floor(Math.random() * 900 + 100)}`;
+    const totalPrice = cartItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
+
+    setOrderDetails({
+      orderNumber,
+      shippingMethod: partner,
+      placedAt: placedAt.toISOString(),
+      items: cartItems,
+      totalPrice,
+    });
+    setSelectedPartner(partner);
+    saveSessionCart({});
+    syncCartQuantity();
+    setCurrentPage('order-confirmation');
+    setMenuOpen(false);
+  };
+
+  const handleBackFromOrderConfirmation = () => {
+    // Clear cart when going back from order confirmation
+    saveSessionCart({});
+    syncCartQuantity();
+    setCurrentPage('main');
+    setMenuOpen(false);
+  };
 
   const pageHeader = (
     <Header
@@ -394,6 +440,46 @@ function App() {
           theme={theme}
           onBackClick={handleBackToMain}
           onCartUpdated={syncCartQuantity}
+          onPlaceOrderClick={handlePlaceOrderClick}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'checkout') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <Checkout
+          theme={theme}
+          onBackClick={() => handleNavigate('cart')}
+          onPlaceOrder={handleProceedToShipping}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'shipping') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <ShippingOptions
+          theme={theme}
+          onBackClick={() => handleNavigate('checkout')}
+          onConfirm={handleShippingSelected}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'order-confirmation') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <OrderConfirmation
+          theme={theme}
+          onBackClick={handleBackFromOrderConfirmation}
+          orderDetails={orderDetails}
         />
       </div>
     );
@@ -409,6 +495,7 @@ function App() {
       )}
 
       <main>
+        <Disclaimer theme={theme} />
         <section className="exhibit-hero">
           <div className="exhibit-card">
             <div className="exhibit-copy">
