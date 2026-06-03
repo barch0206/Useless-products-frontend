@@ -1,0 +1,290 @@
+[
+    {
+        "type": "section",
+        "text": "Classic Malicious Compliance"
+    },
+    {
+        "type": "entry",
+        "text": "Boss says \"don't leave until the work is done.\" Employee sits there for 14 hours doing nothing because the work technically can't be done without a password nobody will give them."
+    },
+    {
+        "type": "entry",
+        "text": "Told to \"put it in writing.\" Prints email. Hands it to them. In writing."
+    },
+    {
+        "type": "entry",
+        "text": "Company mandates everyone must be \"visible and online\" on Teams/Slack from 9-5. Employee sets status to green with an auto-clicker and goes to the beach."
+    },
+    {
+        "type": "entry",
+        "text": "\"You must wear a tie.\" Shows up in shorts, flip flops, and a tie. Technically compliant."
+    },
+    {
+        "type": "entry",
+        "text": "Told to \"smile more.\" Smiles absolutely maniacally at every single interaction without blinking."
+    },
+    {
+        "type": "entry",
+        "text": "Boss says \"I want this on my desk by Monday.\" Leaves it on the desk. Doesn't tell them. Technically delivered."
+    },
+    {
+        "type": "entry",
+        "text": "Company says \"no food at desks.\" Eats everything in the break room defiantly while making eye contact."
+    },
+    {
+        "type": "entry",
+        "text": "Told to CC everyone on emails. CCed the entire company on a passive aggressive thread."
+    },
+    {
+        "type": "entry",
+        "text": "\"Reply all\" used as a weapon."
+    },
+    {
+        "type": "section",
+        "text": "Corporate Incompetence Speed Run"
+    },
+    {
+        "type": "entry",
+        "text": "Scheduling a meeting to discuss when to schedule the actual meeting."
+    },
+    {
+        "type": "entry",
+        "text": "Sending a follow up email to ask if they received your email."
+    },
+    {
+        "type": "entry",
+        "text": "Creating a PowerPoint about why the team needs fewer PowerPoints."
+    },
+    {
+        "type": "entry",
+        "text": "A 45 minute all hands meeting that could have been a single slack message that could have been nothing."
+    },
+    {
+        "type": "entry",
+        "text": "Printing out an email to show someone the email."
+    },
+    {
+        "type": "entry",
+        "text": "Screenshotting a spreadsheet and pasting it into a Word document and emailing it instead of just sending the spreadsheet."
+    },
+    {
+        "type": "entry",
+        "text": "Writing \"per my last email\" and meaning every single word of it."
+    },
+    {
+        "type": "entry",
+        "text": "Adding \"as previously discussed\" to an email when nothing was previously discussed."
+    },
+    {
+        "type": "entry",
+        "text": "Sending a calendar invite with no description, no agenda, and no explanation. Just a title that says \"Quick Sync.\""
+    },
+    {
+        "type": "entry",
+        "text": "\"Quick Sync\" lasts 90 minutes."
+    },
+    {
+        "type": "section",
+        "text": "The Art of Appearing Busy"
+    },
+    {
+        "type": "entry",
+        "text": "Walking purposefully through the office carrying a piece of paper. Nobody questions someone with a piece of paper."
+    },
+    {
+        "type": "entry",
+        "text": "Filling every 30 minute gap in your calendar with fake meetings so nobody can schedule you."
+    },
+    {
+        "type": "entry",
+        "text": "Responding to every Slack message with \"on it!\" and then doing nothing for 3 hours."
+    },
+    {
+        "type": "entry",
+        "text": "Typing loudly during video calls to imply productivity."
+    },
+    {
+        "type": "entry",
+        "text": "Forwarding emails with \"thoughts?\" and doing nothing further."
+    },
+    {
+        "type": "entry",
+        "text": "Adding yourself to email threads you have no business being on just to Reply All \"👍\"."
+    },
+    {
+        "type": "entry",
+        "text": "The strategic \"let me circle back on that\" to avoid answering anything ever."
+    },
+    {
+        "type": "entry",
+        "text": "Asking \"can you elaborate on that?\" in every meeting to seem engaged while having zoned out completely."
+    },
+    {
+        "type": "entry",
+        "text": "Putting \"per our conversation\" in an email when there was no conversation."
+    },
+    {
+        "type": "section",
+        "text": "Password & IT Compliance Malicious Compliance"
+    },
+    {
+        "type": "entry",
+        "text": "Company forces password reset every 30 days with \"no repeated passwords.\" Employee cycles between Password1! and Password2! forever."
+    },
+    {
+        "type": "entry",
+        "text": "IT says \"don't write passwords down.\" Employee memorizes one password and uses it for everything. Exactly as insecure, technically compliant."
+    },
+    {
+        "type": "entry",
+        "text": "Mandatory 2FA on everything. Employee sets up 2FA... on a phone they leave at home every day."
+    },
+    {
+        "type": "entry",
+        "text": "\"Your password must contain a capital letter, number, symbol, ancient rune, blood oath, and be changed every 14 days.\" Password becomes: Correct!Horse1 forever."
+    },
+    {
+        "type": "entry",
+        "text": "Company bans personal phones at desk. Employee brings in an ancient Nokia brick that technically isn't a smartphone. Uses it constantly."
+    },
+    {
+        "type": "section",
+        "text": "Meeting Malicious Compliance"
+    },
+    {
+        "type": "entry",
+        "text": "Told every meeting needs an agenda. Writes agenda that says \"meeting.\" Sends it."
+    },
+    {
+        "type": "entry",
+        "text": "Mandatory camera on during video calls. Points camera at a printed photo of themselves."
+    },
+    {
+        "type": "entry",
+        "text": "\"Be more present in meetings.\" Starts commenting on absolutely everything. Every. Single. Thing."
+    },
+    {
+        "type": "entry",
+        "text": "Mandatory fun Friday activity. Participates with the energy of someone doing a hostage negotiation."
+    },
+    {
+        "type": "entry",
+        "text": "Forced to do a standup every day. Stands up. Says nothing has changed. Sits down. Repeat for 8 months."
+    },
+    {
+        "type": "entry",
+        "text": "Company introduces a \"no meeting Wednesday.\" Immediately gets a meeting invite for Wednesday titled \"No Meeting Wednesday Planning Session.\""
+    },
+    {
+        "type": "section",
+        "text": "HR Policy Malicious Compliance"
+    },
+    {
+        "type": "entry",
+        "text": "Company introduces unlimited PTO (knowing most people take less). Employee takes unlimited PTO."
+    },
+    {
+        "type": "entry",
+        "text": "\"Dress for the job you want.\" Shows up in a NASA spacesuit."
+    },
+    {
+        "type": "entry",
+        "text": "Mandatory team bonding exercise. Bonds exclusively with the free food and leaves."
+    },
+    {
+        "type": "entry",
+        "text": "Company surveys asking for \"honest feedback.\" Gives honest feedback. Gets called into HR."
+    },
+    {
+        "type": "entry",
+        "text": "Told to \"bring your whole self to work.\" Brings emotional baggage, childhood trauma, and a strong opinion about the coffee machine."
+    },
+    {
+        "type": "entry",
+        "text": "Perks include a ping pong table. Employee plays ping pong for 4 hours a day citing \"company culture.\""
+    },
+    {
+        "type": "entry",
+        "text": "\"Our culture is like a family.\" Immediately starts behaving like actual family. Refuses to help with things that aren't their job. Takes naps. Complains about everything. Exactly like family."
+    },
+    {
+        "type": "section",
+        "text": "Modern Tech & WFH Compliance"
+    },
+    {
+        "type": "entry",
+        "text": "Mandatory return to office policy. Employee commutes in, sits on video calls all day with headphones, goes home. Exactly like working from home but with a commute."
+    },
+    {
+        "type": "entry",
+        "text": "Company tracks keystrokes to monitor productivity. Employee writes a script to move their mouse every 30 seconds. Goes outside."
+    },
+    {
+        "type": "entry",
+        "text": "Zoom background policy requires \"professional backgrounds only.\" Uses the most aggressively boring beige wall imaginable."
+    },
+    {
+        "type": "entry",
+        "text": "\"We track your hours via the VPN.\" Logs into VPN. Does nothing on VPN. Logs off VPN. Does actual work."
+    },
+    {
+        "type": "entry",
+        "text": "Mandatory LinkedIn posts about company culture. Posts the most aggressively generic corporate content imaginable. Company loves it."
+    },
+    {
+        "type": "section",
+        "text": "Retail & Customer Service Malicious Compliance"
+    },
+    {
+        "type": "entry",
+        "text": "Told to \"greet every customer within 30 seconds.\" Greets customers. Just says \"hello.\" Stares. Says nothing else. Technically compliant."
+    },
+    {
+        "type": "entry",
+        "text": "Manager says \"the customer is always right.\" Customer is aggressively wrong. Employee agrees with everything they say with increasing enthusiasm."
+    },
+    {
+        "type": "entry",
+        "text": "Told to upsell on every transaction. Offers every single upsell option on a $2 purchase for 7 minutes straight."
+    },
+    {
+        "type": "entry",
+        "text": "\"Don't give refunds without manager approval.\" Gets manager approval for every single refund including a 50 cent one."
+    },
+    {
+        "type": "entry",
+        "text": "Sign says \"restrooms for customers only.\" Employee becomes a customer by buying a single penny candy. Uses restroom."
+    },
+    {
+        "type": "section",
+        "text": "The Subtle Long Game (Most Dangerous Category)"
+    },
+    {
+        "type": "entry",
+        "text": "Quietly becomes the only person who knows how a critical system works. Mentions this to nobody."
+    },
+    {
+        "type": "entry",
+        "text": "Answers every question with technically accurate but completely unhelpful information."
+    },
+    {
+        "type": "entry",
+        "text": "Fixes the bug. Doesn't fix the underlying problem. Bug comes back in 6 months. Not their fault, they fixed it."
+    },
+    {
+        "type": "entry",
+        "text": "Documents everything in a way that is technically complete but completely incomprehensible to anyone else."
+    },
+    {
+        "type": "entry",
+        "text": "Sets up a system that works perfectly but only they understand. Leaves company. System collapses."
+    },
+    {
+        "type": "entry",
+        "text": "Sends all important communications via email. Always. So there is always a paper trail. Forever."
+    },
+    {
+        "type": "entry",
+        "text": "Agrees with everything in meetings. Does it their way anyway. When it works, says nothing. When asked why it worked, shrugs."
+    }
+]

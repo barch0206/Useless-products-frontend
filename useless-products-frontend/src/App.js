@@ -8,6 +8,10 @@ import Checkout from './Checkout';
 import ShippingOptions from './ShippingOptions';
 import OrderConfirmation from './OrderConfirmation';
 import Disclaimer from './Disclaimer';
+import Jokes from './Jokes';
+import CorporateLifeHacks from './CorporateLifeHacks';
+import GloriousIncompetence from './GloriousIncompetence';
+import Clown from './Clown';
 import ReactGA from "react-ga4";
 
 ReactGA.initialize("G-TSE430Z7X7");
@@ -42,74 +46,97 @@ const MENU_ITEMS = [
   { page: 'main', label: 'Home Page' },
   { page: 'all', label: 'View All Products' },
   { page: 'search', label: 'Search Page' },
+  { page: 'jokes', label: 'Programmer Jokes' },
+  { page: 'corporate', label: 'Corporate Life Hacks' },
+  { page: 'incompetence', label: 'Glorious Incompetence' },
+  { page: 'clown', label: 'CLOWNS: A Threat to Society' },
   { page: 'about', label: 'About Us' },
   { page: 'cart', label: 'Shopping Cart' },
 ];
 
 function Header({ theme, currentPage, searchQuery, setSearchQuery, onSearch, toggleTheme, menuOpen, toggleMenu, onNavigate, isServerReady, serverStatus, cartQuantity }) {
   return (
-    <header className="header">
-      <div className="header-brand">
-        <div className="logo"><span><s> Practically</s></span> <span className="highlight"> Stupidly</span> Designed Products</div>
-        <p className="brand-subtitle">A Personally curated list of intentionally useless inventions.</p>
-      </div>
+    <>
+      <header className="header">
+        <div className="header-brand">
+          <div className="logo"><span><s> Practically</s></span> <span className="highlight"> Stupidly</span> Designed Products</div>
+          <p className="brand-subtitle">A Personally curated list of intentionally useless inventions.</p>
+        </div>
 
-      <form className="search-container" onSubmit={onSearch}>
-        <input
-          type="text"
-          className="search-bar"
-          placeholder="Search products..."
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          disabled={!isServerReady}
-        />
-        <button className="search-btn" type="submit" disabled={!isServerReady}>
-          {serverStatus === 'connecting' ? "Loading.." : "Search"}
-        </button>
-      </form>
-
-      <div className="header-actions">
-        <button
-          type="button"
-          className="cart-toggle"
-          aria-label="View shopping cart"
-          onClick={() => onNavigate('cart')}
-        >
-          <span className="cart-icon" aria-hidden="true">🛒</span>
-          <span className="cart-count">{cartQuantity}</span>
-        </button>
-        <button
-          type="button"
-          className="menu-toggle"
-          aria-expanded={menuOpen}
-          aria-label="Toggle navigation menu"
-          onClick={toggleMenu}
-        >
-          <span className="menu-icon" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-          <span className="menu-label">Menu</span>
-        </button>
-        <button className="theme-toggle" onClick={toggleTheme}>
-          {theme === 'dark' ? '🌙' : '☀️'}
-        </button>
-      </div>
-
-      <nav className={`nav-menu ${menuOpen ? 'open' : ''}`} aria-hidden={!menuOpen}>
-        {MENU_ITEMS.map((item) => (
-          <button
-            key={item.page}
-            type="button"
-            className={`nav-link ${currentPage === item.page ? 'active' : ''}`}
-            onClick={() => onNavigate(item.page)}
-          >
-            {item.label}
+        <form className="search-container" onSubmit={onSearch}>
+          <input
+            type="text"
+            className="search-bar"
+            placeholder="Search products..."
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            disabled={!isServerReady}
+          />
+          <button className="search-btn" type="submit" disabled={!isServerReady}>
+            {serverStatus === 'connecting' ? "Loading.." : "Search"}
           </button>
-        ))}
+        </form>
+
+        <div className="header-actions">
+          <button
+            type="button"
+            className="cart-toggle"
+            aria-label="View shopping cart"
+            onClick={() => onNavigate('cart')}
+          >
+            <span className="cart-icon" aria-hidden="true">🛒</span>
+            <span className="cart-count">{cartQuantity}</span>
+          </button>
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-label="Toggle navigation menu"
+            onClick={toggleMenu}
+          >
+            <span className="menu-icon" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+            <span className="menu-label">Menu</span>
+          </button>
+          <button className="theme-toggle" onClick={toggleTheme}>
+            {theme === 'dark' ? '🌙' : '☀️'}
+          </button>
+        </div>
+      </header>
+
+      <nav
+        className={`nav-menu ${menuOpen ? 'open' : ''}`}
+        aria-hidden={!menuOpen}
+        onClick={toggleMenu}
+      >
+        <div className="nav-menu-content" onClick={(e) => e.stopPropagation()}>
+          <div className="nav-menu-header">
+            <h2>Navigation</h2>
+            <button
+              type="button"
+              className="nav-menu-close"
+              aria-label="Close menu"
+              onClick={toggleMenu}
+            >
+              ✕
+            </button>
+          </div>
+          {MENU_ITEMS.map((item) => (
+            <button
+              key={item.page}
+              type="button"
+              className={`nav-link ${currentPage === item.page ? 'active' : ''}`}
+              onClick={() => onNavigate(item.page)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </nav>
-    </header>
+    </>
   );
 }
 
@@ -286,12 +313,38 @@ function App() {
   }, [serverStatus]);
 
   useEffect(() => {
-    // Send a pageview whenever currentPage changes
+    const pagePath = currentPage === 'main'
+      ? '/home'
+      : currentPage === 'search'
+        ? '/search'
+        : currentPage === 'jokes'
+          ? '/jokes'
+          : `/${currentPage}`;
+
+    const pageTitle = currentPage === 'main'
+      ? 'Home Page'
+      : currentPage === 'search'
+        ? 'Search Page'
+        : currentPage === 'jokes'
+          ? 'Programmer Jokes'
+          : currentPage === 'corporate'
+            ? 'Corporate Life Hacks'
+            : currentPage === 'incompetence'
+              ? 'Glorious Incompetence'
+              : currentPage === 'clown'
+                ? 'CLOWNS: A Threat to Society'
+                : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+
     ReactGA.send({
       hitType: "pageview",
-      page: currentPage === 'main' ? '/home' : '/search',
-      title: currentPage === 'main' ? 'Home Page' : 'Search Page'
+      page: pagePath,
+      title: pageTitle
     });
+  }, [currentPage]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
   useEffect(() => {
@@ -428,6 +481,51 @@ function App() {
           theme={theme}
           onBackClick={handleBackToMain}
         />
+      </div>
+    );
+  }
+
+  if (currentPage === 'jokes') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <Jokes
+          theme={theme}
+          onBackClick={handleBackToMain}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'corporate') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <CorporateLifeHacks
+          theme={theme}
+          onBackClick={handleBackToMain}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'incompetence') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <GloriousIncompetence
+          theme={theme}
+          onBackClick={handleBackToMain}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'clown') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <Clown theme={theme} />
       </div>
     );
   }
