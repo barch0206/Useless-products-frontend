@@ -35,6 +35,9 @@ function Disclaimer({ theme }) {
                         will be fulfilled and no shipments will be sent. Enjoy the absurdity, but do not rely on this site for
                         actual purchases.
                     </p>
+                    <p style={{ marginTop: 16, fontSize: '0.95rem', opacity: 0.85 }}>
+                        <strong>Note:</strong> Our backend runs on a free tier server. On your first visit, it may take up to a minute to fully initialize. Once connected, all features like search and product browsing will be available.
+                    </p>
                     <div style={{ marginTop: 20, textAlign: 'right' }}>
                         <button className="refresh-btn" onClick={dismiss}>I Understand</button>
                     </div>
