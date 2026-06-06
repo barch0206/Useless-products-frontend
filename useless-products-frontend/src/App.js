@@ -11,6 +11,7 @@ import Disclaimer from './Disclaimer';
 import Jokes from './Jokes';
 import CorporateLifeHacks from './CorporateLifeHacks';
 import GloriousIncompetence from './GloriousIncompetence';
+import StupidServices from './StupidServices';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -49,6 +50,7 @@ const MENU_ITEMS = [
   { page: 'jokes', label: 'Programmer Jokes' },
   { page: 'corporate', label: 'Corporate Life Hacks' },
   { page: 'incompetence', label: 'Glorious Incompetence' },
+  { page: 'services', label: 'Stupid Services' },
   { page: 'clown', label: 'CLOWNS: A Threat to Society' },
   { page: 'about', label: 'About Us' },
   { page: 'cart', label: 'Shopping Cart' },
@@ -237,13 +239,11 @@ function App() {
     setMenuOpen(false);
   };
 
-  // After agreeing to terms, proceed to shipping partner selection
   const handleProceedToShipping = () => {
     setCurrentPage('shipping');
     setMenuOpen(false);
   };
 
-  // When user picks a shipping partner, go to confirmation
   const [selectedPartner, setSelectedPartner] = useState(null);
   const [orderDetails, setOrderDetails] = useState(null);
 
@@ -268,7 +268,6 @@ function App() {
   };
 
   const handleBackFromOrderConfirmation = () => {
-    // Clear cart when going back from order confirmation
     saveSessionCart({});
     syncCartQuantity();
     setCurrentPage('main');
@@ -293,11 +292,10 @@ function App() {
   );
 
   const normalizeApiProduct = (product) => {
-    // 1. Safety check: If 'product' itself is null/undefined, return a safe object
     if (!product) return { id: Math.random(), name: "Unknown Glitch", desc: "This product is so useless it doesn't even exist.", img: "" };
 
     return {
-      id: product.id || Math.random(), // Fallback ID to prevent React key errors
+      id: product.id || Math.random(),
       name: product.productName ?? product.name ?? "Unnamed Inutility",
       desc: product.description ?? product.desc ?? "No description provided, likely because there's nothing to say about this.",
       img: product.imagePath
@@ -319,7 +317,9 @@ function App() {
         ? '/search'
         : currentPage === 'jokes'
           ? '/jokes'
-          : `/${currentPage}`;
+          : currentPage === 'services'
+            ? '/services'
+            : `/${currentPage}`;
 
     const pageTitle = currentPage === 'main'
       ? 'Home Page'
@@ -331,9 +331,11 @@ function App() {
             ? 'Corporate Life Hacks'
             : currentPage === 'incompetence'
               ? 'Glorious Incompetence'
-              : currentPage === 'clown'
-                ? 'CLOWNS: A Threat to Society'
-                : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+              : currentPage === 'services'
+                ? 'Stupid Services'
+                : currentPage === 'clown'
+                  ? 'CLOWNS: A Threat to Society'
+                  : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -350,16 +352,14 @@ function App() {
   useEffect(() => {
     let successTimer;
     let retryTimer;
-    let controller = new AbortController(); // To cancel pending fetches
+    let controller = new AbortController(); 
 
     const checkHealth = async () => {
-      // 1. FORGET THE PAST: Clear all timers and abort any pending fetch
       window.clearTimeout(retryTimer);
       window.clearTimeout(successTimer);
       controller.abort();
-      controller = new AbortController(); // Create a fresh one for this attempt
+      controller = new AbortController(); 
 
-      // 2. Set UI to connecting ONLY if we aren't already connected
       if (statusRef.current !== 'connected') {
         setServerStatus('connecting');
         setStatusVisible(true);
@@ -367,7 +367,7 @@ function App() {
 
       try {
         const response = await fetch('https://useless-products-backend.onrender.com/api/v1/health', {
-          signal: controller.signal // Link the fetch to our "cancel" button
+          signal: controller.signal 
         });
 
         if (response.ok) {
@@ -377,14 +377,12 @@ function App() {
           throw new Error("Server Response Error");
         }
       } catch (error) {
-        // 3. Only handle actual errors, ignore the ones we triggered via .abort()
         if (error.name === 'AbortError') return;
 
         console.log("Attempt failed, trying again in 20s...");
         setServerStatus('failed');
         setStatusVisible(true);
 
-        // 4. Schedule the next fresh start
         retryTimer = window.setTimeout(checkHealth, 20000);
       }
     };
@@ -433,6 +431,7 @@ function App() {
       }
     }
   };
+
   const shuffledBorderColors = useMemo(() => {
     const baseColors = theme === 'dark'
       ? ['#5c46c3', '#2d64b8', '#4e8e31', '#4a7a8c', '#7d5ba6', '#3e5d8a']
@@ -514,6 +513,18 @@ function App() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <GloriousIncompetence
+          theme={theme}
+          onBackClick={handleBackToMain}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'services') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <StupidServices
           theme={theme}
           onBackClick={handleBackToMain}
         />
@@ -648,10 +659,8 @@ function App() {
               >
                 <div className="image-container">
                   {product.img ? (
-                    /* If image exists, show it */
                     <img src={product.img} alt={product.name} loading="lazy" />
                   ) : (
-                    /* If image is missing, show this text box instead */
                     <div className="no-image-fallback">
                       <span>No image to load</span>
                     </div>
