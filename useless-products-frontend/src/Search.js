@@ -222,7 +222,7 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick, onCartUpdated })
                 <section className="product-section">
                     {searchResults.length === 0 && !isLoading ? (
                         <div className="no-results">
-                            <p>We couldn't find anything that stupid. Try searching for something else?</p>
+                            <p>I couldn't find anything that stupid. Try searching for something else?</p>
                         </div>
                     ) : (
                         <div className="product-grid">

@@ -25,7 +25,7 @@ function AllProducts({ theme, onBackClick }) {
                         <div className="placeholder-card">
                             <h2>🚧 Still Building It 🚧</h2>
                             <p>
-                                Check back later to see the full list of products. We cannot promise it's going to be worth the wait.
+                                Check back later to see the full list of products. I cannot promise it's going to be worth the wait.
                             </p>
                         </div>
                     </div>
