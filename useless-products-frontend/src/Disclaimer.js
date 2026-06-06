@@ -36,7 +36,7 @@ function Disclaimer({ theme }) {
                         actual purchases.
                     </p>
                     <p style={{ marginTop: 16, fontSize: '0.95rem', opacity: 0.85 }}>
-                        <strong>Note:</strong> Our backend runs on a free tier server. On your first visit, it may take up to a minute to fully initialize. Once connected, all features like search and product browsing will be available.
+                        <strong>Note:</strong> The backend runs on a free tier server. On your first visit, it may take up to a minute to fully initialize. Once connected, all features like search and product browsing will be available. TILL THEN, CHECK OUT THE OTHER PAGES(via Menu) AND HAVE FUN! (Or, you know, refresh the page after a bit.)
                     </p>
                     <div style={{ marginTop: 20, textAlign: 'right' }}>
                         <button className="refresh-btn" onClick={dismiss}>I Understand</button>

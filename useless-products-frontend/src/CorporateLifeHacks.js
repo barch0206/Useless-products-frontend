@@ -64,7 +64,7 @@ function CorporateLifeHacks({ theme, onBackClick }) {
                         <div>
                             <h1>Corporate Life Hacks</h1>
                             <p className="lifehacks-subtitle">
-                                Survival skills for the corporate ecosystem - Knowledge shared by seasoned seniors.
+                                Survival skills for the corporate ecosystem - Knowledge shared by seasoned senior employees. Results not guaranteed.
                             </p>
                         </div>
                         <button className="back-btn" onClick={onBackClick}>

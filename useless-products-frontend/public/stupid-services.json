@@ -1,0 +1,516 @@
+{
+    "catalog": {
+        "categories": [
+            {
+                "name": "Thinking & Confusion Services",
+                "services": [
+                    {
+                        "title": "I Will Get Confused On Your Behalf",
+                        "price": "$499/hr",
+                        "description": "you tell me the problem, I get confused, we both go home"
+                    },
+                    {
+                        "title": "I Will Think Too Much About Everything For You",
+                        "price": "$299/hr",
+                        "description": "I will worry about your sandwich for forty five minutes and report back"
+                    },
+                    {
+                        "title": "I Will Take Your Easy Problem And Make It Really Hard",
+                        "price": "$750/hr",
+                        "description": "you're welcome, that'll be $750"
+                    },
+                    {
+                        "title": "I Will Say Big Words Until You Stop Asking Questions",
+                        "price": "$600/hr",
+                        "description": "I don't know what they mean either but I say them with confidence"
+                    },
+                    {
+                        "title": "I Will Check Your Vibes",
+                        "price": "$450/hr",
+                        "description": "I walk around slowly, nod a lot, and tell you the vibes are off"
+                    },
+                    {
+                        "title": "I Will Sit With You And Also Not Know The Answer",
+                        "price": "$380/hr",
+                        "description": "we can be confused together, it's quite nice actually"
+                    },
+                    {
+                        "title": "I Will Question Everything You Just Decided",
+                        "price": "$200/hr",
+                        "description": "but are you really sure though"
+                    },
+                    {
+                        "title": "I Will Help You Not Decide Things For As Long As Possible",
+                        "price": "$325/hr",
+                        "description": "been putting something off? perfect. keep putting it off. I'll help"
+                    },
+                    {
+                        "title": "I Will Say The Word Teamwork Until Something Happens",
+                        "price": "$899/hr",
+                        "description": "teamwork, synergy, circle back, pivot, teamwork again"
+                    },
+                    {
+                        "title": "I Will Break Things That Were Working Fine",
+                        "price": "$1200/hr",
+                        "description": "was it perfect? not after I'm done with it"
+                    },
+                    {
+                        "title": "I Will Make You Sound Like You Have Thoughts",
+                        "price": "$500/hr",
+                        "description": "I write the thoughts, you say the thoughts, everyone is impressed"
+                    },
+                    {
+                        "title": "I Will Move The Goalposts So You Never Quite Succeed",
+                        "price": "$675/hr",
+                        "description": "I redefine success every time you get close"
+                    }
+                ]
+            },
+            {
+                "name": "Office Services",
+                "services": [
+                    {
+                        "title": "I Will Stand Near Your Desk And Look Like I'm Helping",
+                        "price": "$200/day",
+                        "description": "I am not helping, I am standing, these are different things"
+                    },
+                    {
+                        "title": "I Will Nod In All Your Meetings",
+                        "price": "$150/hr",
+                        "description": "thoughtful nods, occasional \"mmm\", no questions, no trouble"
+                    },
+                    {
+                        "title": "I Will Book A Meeting To Talk About The Upcoming Meeting",
+                        "price": "$400/meeting",
+                        "description": "preparation is important, meetings about meetings are more important"
+                    },
+                    {
+                        "title": "I Will Make Very Detailed Slides About Why We Have Too Many Slides",
+                        "price": "$350/deck",
+                        "description": "the slides will be extensive and somewhat ironic"
+                    },
+                    {
+                        "title": "I Will Send A Follow Up Email To Check If You Got My Follow Up Email",
+                        "price": "$75/email",
+                        "description": "just checking you got my email checking you got my email"
+                    },
+                    {
+                        "title": "I Will Copy Everyone On The Email Just In Case",
+                        "price": "$50/hr",
+                        "description": "seventeen people who don't need to know will now know"
+                    },
+                    {
+                        "title": "I Will Reply To All On Your Behalf",
+                        "price": "$99/incident",
+                        "description": "everyone will hear from us, I am not sorry"
+                    },
+                    {
+                        "title": "I Will Sit At A Desk And Be Technically Present",
+                        "price": "$175/day",
+                        "description": "I am there. that is genuinely all I am offering"
+                    },
+                    {
+                        "title": "I Will Fill Your Calendar With Fake Meetings",
+                        "price": "$125/hr",
+                        "description": "nobody can touch you, you are unreachable, you are free"
+                    },
+                    {
+                        "title": "I Will Invent Reasons You Need To Leave Immediately",
+                        "price": "$200/hr",
+                        "description": "sorry he has a hard stop, what is a hard stop, I invented it, it's fine"
+                    },
+                    {
+                        "title": "I Will Type Loudly Near Your Camera So You Sound Productive",
+                        "price": "$50/hr",
+                        "description": "tap tap tap tap, very convincing, highly professional"
+                    },
+                    {
+                        "title": "I Will Write \"Per My Last Email\" For You But Nicely",
+                        "price": "$30/email",
+                        "description": "the message is the same, the vibe is gentler, barely"
+                    }
+                ]
+            },
+            {
+                "name": "Personal Development Services",
+                "services": [
+                    {
+                        "title": "I Will Make Your Life More Complicated Because It Seems Too Easy",
+                        "price": "$300/session",
+                        "description": "things going smoothly? I can fix that"
+                    },
+                    {
+                        "title": "I Will Do Your Worrying For You",
+                        "price": "$150/hr",
+                        "description": "hand me your worries, I worry them properly, you relax"
+                    },
+                    {
+                        "title": "I Will Give You Advice Even Though You Didn't Ask",
+                        "price": "$200/session",
+                        "description": "here is some advice, more advice, additional advice, that's $200"
+                    },
+                    {
+                        "title": "I Will Make You Feel Amazing About Knowing Absolutely Nothing",
+                        "price": "$400/session",
+                        "description": "confidence fully loaded, knowledge not included"
+                    },
+                    {
+                        "title": "I Will Help You Put Things Off In A More Organised Way",
+                        "price": "$250/hr",
+                        "description": "procrastination but make it efficient"
+                    },
+                    {
+                        "title": "I Will Teach You To Worry About Things That Haven't Happened Yet",
+                        "price": "$175/session",
+                        "description": "basic worrying, advanced worrying, worrying about future worrying"
+                    },
+                    {
+                        "title": "I Will Overthink Everything You Send Me",
+                        "price": "$99/month",
+                        "description": "send me a thought, I ruin it lovingly, send it back"
+                    },
+                    {
+                        "title": "I Will Watch You Nap And Take Notes",
+                        "price": "$225/hr",
+                        "description": "comprehensive nap assessment, detailed report, laminated certificate"
+                    },
+                    {
+                        "title": "I Will Make Sure You Never Try Anything New Or Scary",
+                        "price": "$300/hr",
+                        "description": "comfort zone maintained, personal growth avoided, you're safe"
+                    },
+                    {
+                        "title": "I Will Write Your Excuses For You",
+                        "price": "$199/excuse",
+                        "description": "handcrafted reasons why it wasn't your fault, very convincing"
+                    },
+                    {
+                        "title": "I Will Prove It Wasn't Your Fault",
+                        "price": "$450/hr",
+                        "description": "it was probably someone else entirely, I will find that person"
+                    },
+                    {
+                        "title": "I Will Make You Feel More Like A Fraud When You Feel Too Good About Yourself",
+                        "price": "$150/session",
+                        "description": null
+                    }
+                ]
+            },
+            {
+                "name": "Talking To People Services",
+                "services": [
+                    {
+                        "title": "I Will Fill Your Awkward Silences With Whatever Words I Have",
+                        "price": "$100/hr",
+                        "description": "any words, not necessarily the right ones, but there won't be silence"
+                    },
+                    {
+                        "title": "I Will Talk About The Weather Until Someone Changes The Subject",
+                        "price": "$75/hr",
+                        "description": "weather, weekend plans, that traffic though, back to weather"
+                    },
+                    {
+                        "title": "I Will Stand Next To You At Parties So You Don't Look Alone",
+                        "price": "$200/event",
+                        "description": "I laugh when you laugh, I leave when you leave, I eat the snacks"
+                    },
+                    {
+                        "title": "I Will Write Your LinkedIn Posts That Sound Very Important And Vague",
+                        "price": "$150/post",
+                        "description": "so grateful, so blessed, so many learnings, very inspirational, says nothing"
+                    },
+                    {
+                        "title": "I Will Like All Your Posts And Comment Great Share",
+                        "price": "$50/month",
+                        "description": "every post, always, even the boring ones, especially the boring ones"
+                    },
+                    {
+                        "title": "I Will Remember Birthdays Because You Won't",
+                        "price": "$25/month",
+                        "description": "I send the message, I sign your name, you seem like a lovely person"
+                    },
+                    {
+                        "title": "I Will Lose Arguments To You So You Feel Good",
+                        "price": "$100/argument",
+                        "description": "I disagree, then I agree, you win, everyone is happy"
+                    },
+                    {
+                        "title": "I Will Be Your Paid Friend For An Hour",
+                        "price": "$200/hr",
+                        "description": "I listen, I nod, I don't judge, I send an invoice"
+                    },
+                    {
+                        "title": "I Will Say Sorry On Your Behalf",
+                        "price": "$150/apology",
+                        "description": "written sorry, verbal sorry, sorry with a small sad face emoji, all available"
+                    },
+                    {
+                        "title": "I Will Feel Your Feelings So You Don't Have To",
+                        "price": "$299/month",
+                        "description": "emotions fully outsourced to a qualified feelings professional"
+                    }
+                ]
+            },
+            {
+                "name": "Computer And Technology Services",
+                "services": [
+                    {
+                        "title": "I Will Forget Your Password Consistently And Professionally",
+                        "price": "$50/time",
+                        "description": "I forgot it, very sorry, I will forget the new one too"
+                    },
+                    {
+                        "title": "I Will Open Many Tabs And Call It Research",
+                        "price": "$200/hr",
+                        "description": "127 tabs, all important, none actually read, very busy looking"
+                    },
+                    {
+                        "title": "I Will Delete Everything In Your Inbox So The Number Goes To Zero",
+                        "price": "$300/session",
+                        "description": "zero emails, zero problems, zero going back"
+                    },
+                    {
+                        "title": "I Will Stand Near Your Router And Nod At It",
+                        "price": "$75/visit",
+                        "description": "I arrive, I look at the router, I nod slowly, I leave, same price either way"
+                    },
+                    {
+                        "title": "I Will Reply To Your IT Ticket In Three To Five Business Days",
+                        "price": "$100/ticket",
+                        "description": "have you tried turning it off and on again, that'll be $100"
+                    },
+                    {
+                        "title": "I Will Update Everything On Your Computer At The Worst Possible Time",
+                        "price": "$50/hr",
+                        "description": "right before your presentation is a great time for updates"
+                    },
+                    {
+                        "title": "I Will Watch Your Loading Bar So You Don't Have To",
+                        "price": "$25/hr",
+                        "description": "I watch it, I report on it, currently at 47%, still watching"
+                    },
+                    {
+                        "title": "I Will Print Your Spreadsheet Even Though Nobody Asked",
+                        "price": "$30/job",
+                        "description": "printed, stapled, placed on desk, ignored, perfect"
+                    },
+                    {
+                        "title": "I Will Screenshot Your Email And Send The Screenshot",
+                        "price": "$20/email",
+                        "description": "why attach the file when you can attach a picture of the file"
+                    },
+                    {
+                        "title": "I Will Press Undo Until Something Goes Wrong",
+                        "price": "$150/hr",
+                        "description": "ctrl z, ctrl z, ctrl z, oh no"
+                    },
+                    {
+                        "title": "I Will Build You A Page That Nobody Can Find",
+                        "price": "$200/page",
+                        "description": "beautifully designed, completely undiscoverable, a masterpiece"
+                    },
+                    {
+                        "title": "I Will Write A README File That Nobody Will Ever Read",
+                        "price": "$100/file",
+                        "description": "thorough, detailed, completely ignored, lovingly crafted"
+                    }
+                ]
+            },
+            {
+                "name": "Health And Feeling Good Services",
+                "services": [
+                    {
+                        "title": "I Will Watch You Sleep And Rate It Out Of Ten",
+                        "price": "$100/hr",
+                        "description": "comprehensive sleep audit, detailed feedback, certificate of participation"
+                    },
+                    {
+                        "title": "I Will Create Stress For You If You Don't Have Enough",
+                        "price": "$200/session",
+                        "description": "feeling too calm? I can help with that"
+                    },
+                    {
+                        "title": "I Will Suggest It Might Be Something Serious",
+                        "price": "$300/session",
+                        "description": "it's probably nothing, but what if it isn't, have you considered everything"
+                    },
+                    {
+                        "title": "I Will Tell You About Supplements You Definitely Don't Need",
+                        "price": "$250/session",
+                        "description": "this one is made of mushrooms and confidence"
+                    },
+                    {
+                        "title": "I Will Translate What Wellness People Are Actually Saying",
+                        "price": "$150/hr",
+                        "description": "spoiler: they mean drink water and go outside"
+                    },
+                    {
+                        "title": "I Will Ring A Little Bell And Tell You To Be Present",
+                        "price": "$75/hr",
+                        "description": "ding, be present, ding, still present, ding, how about now"
+                    },
+                    {
+                        "title": "I Will Write In Your Gratitude Journal Because You Won't",
+                        "price": "$50/entry",
+                        "description": "grateful for things, on your behalf, sincerity priced separately"
+                    },
+                    {
+                        "title": "I Will Make You The Most Competitive Relaxer In The Room",
+                        "price": "$200/session",
+                        "description": "you will relax harder than anyone has ever relaxed"
+                    },
+                    {
+                        "title": "I Will Help You Burn Out Faster If You're Taking Too Long",
+                        "price": "$400/month",
+                        "description": "efficiency in exhaustion, premium service"
+                    },
+                    {
+                        "title": "I Will Watch You Sleep And Rate It Out Of Ten",
+                        "price": "$300/audit",
+                        "description": "seven out of ten, too much tossing, recommend less thinking"
+                    }
+                ]
+            },
+            {
+                "name": "Food And Daily Life Services",
+                "services": [
+                    {
+                        "title": "I Will Make Your Toast Feel Like An Experience",
+                        "price": "$45/slice",
+                        "description": "bread, heat, pause for meaning, light sprinkle of something, serve"
+                    },
+                    {
+                        "title": "I Will Read The Menu To You Out Loud With Commentary",
+                        "price": "$75/dinner",
+                        "description": "the salmon comes with a story, the burger comes with my opinions"
+                    },
+                    {
+                        "title": "I Will Take Forty Photos Of Your Food Before You Can Eat It",
+                        "price": "$200/meal",
+                        "description": "the food will be cold but the content will be good"
+                    },
+                    {
+                        "title": "I Will Turn Your Simple Coffee Order Into A Seventeen Word Sentence",
+                        "price": "$50/order",
+                        "description": "oat, half sweet, extra shot, not too hot, in a medium large"
+                    },
+                    {
+                        "title": "I Will Give Your Leftovers Mysterious And Exciting Names",
+                        "price": "$30/container",
+                        "description": "this isn't old pasta, this is Tuesday's Legacy"
+                    },
+                    {
+                        "title": "I Will Tell You When And How To Eat Your Snacks",
+                        "price": "$150/hr",
+                        "description": "not yet, almost, now, too fast, slower, that was the wrong snack"
+                    },
+                    {
+                        "title": "I Will Stare Into Your Fridge And Report That There Is Nothing",
+                        "price": "$25/hr",
+                        "description": "I look, I assess, there is nothing, I look again just in case"
+                    },
+                    {
+                        "title": "I Will Add Things To Your Grocery List That You Don't Need",
+                        "price": "$100/list",
+                        "description": "More cheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeese"
+                    },
+                    {
+                        "title": "I Will Try To Get The Waiter's Attention On Your Behalf",
+                        "price": "$50/dinner",
+                        "description": "I will try very hard, I cannot promise anything, eye contact is difficult"
+                    }
+                ]
+            },
+            {
+                "name": "Event And Party Services",
+                "services": [
+                    {
+                        "title": "I Will Show Up To Your Party And Be Fine",
+                        "price": "$200/event",
+                        "description": "I arrive, I eat reasonable amounts, I say nice things, I leave at a good time"
+                    },
+                    {
+                        "title": "I Will Dance Near You So You Look Better By Comparison",
+                        "price": "$150/event",
+                        "description": "my dancing will make yours seem great, this is a gift"
+                    },
+                    {
+                        "title": "I Will Make Your Three Minute Wedding Speech Twenty Five Minutes Long",
+                        "price": "$300/speech",
+                        "description": "so many stories, so many awkward pauses for laughter, so much time"
+                    },
+                    {
+                        "title": "I Will Blow Out Your Birthday Candles",
+                        "price": "$75/birthday",
+                        "description": "I blow, I make a wish, it is my wish not yours, standard terms"
+                    },
+                    {
+                        "title": "I Will Accidentally Tell Everyone About The Surprise Party",
+                        "price": "$100/party",
+                        "description": "I try very hard not to, it happens anyway, very sorry"
+                    },
+                    {
+                        "title": "I Will Write Angry Reviews Of Balloon Animals",
+                        "price": "$50/hr",
+                        "description": "this was supposed to be a giraffe, I have questions"
+                    },
+                    {
+                        "title": "I Will Clap And Laugh At The Right Times",
+                        "price": "$100/hr",
+                        "description": "enthusiastic applause, well timed chuckles, looks very natural HEHEHEHEHEEEEHEHEEEHEEEEEE"
+                    },
+                    {
+                        "title": "I Will Remove The Clown",
+                        "price": "$500/incident",
+                        "description": "I arrive, I assess the clown situation, I do my best, results may vary (also please check out my clown page pls pls pls pls pls pls pls pls pls pls pls pls pls pls pls pleeeeeeeeeeeeeeease)"
+                    }
+                ]
+            },
+            {
+                "name": "Premium Big Brain Enterprise Package",
+                "services": [
+                    {
+                        "title": "I Will Spend Three Weeks Figuring Out How Confused Your Company Is",
+                        "price": "$15,000",
+                        "description": "full confusion report, very thick document, nobody will read it"
+                    },
+                    {
+                        "title": "I Will Run A Programme To Make Your Whole Company Stupider",
+                        "price": "$50,000",
+                        "description": "twelve weeks, many workshops, certificates at the end (that reminds me, IM LAUNCHING CUSTOM CERTIFICATES SOON, BE ON THE LOOKOUT.)"
+                    },
+                    {
+                        "title": "I Will Be Your Dedicated Stupidity Person Full Time",
+                        "price": "$25,000/year",
+                        "description": "embedded in your team, attending your meetings, being stupid consistently"
+                    },
+                    {
+                        "title": "I Will Do Absolutely Nothing But Only For You",
+                        "price": "$5,000/month",
+                        "description": "exclusive nothing, premium nothing, bespoke nothing, only yours"
+                    },
+                    {
+                        "title": "I Will Confuse Just Your Most Senior People",
+                        "price": "$100,000",
+                        "description": "c-suite confusion, board level bewilderment, very expensive"
+                    },
+                    {
+                        "title": "I Will Write A Big Report At The End Of The Year About Everything That Went Wrong",
+                        "price": "$10,000",
+                        "description": "comprehensive, detailed, nobody will read it, very professional"
+                    }
+                ]
+            }
+        ],
+        "smallPrint": [
+            "I cannot guarantee results because I cannot guarantee I know what results are",
+            "All sales are final because I will have already spent the money",
+            "By buying any of these services you confirm that you probably didn't need them",
+            "I am not a doctor, lawyer, accountant, or real consultant. I am a person with a website.",
+            "The Nothing Service is my most popular offering. I find this very funny.",
+            "Refunds available upon request. Requests NOT accepted.",
+            "The \"I Will Stand Near Your Desk And Look Like I'm Helping\" is genuinely just contracting and I think we all knew that. 🤡",
+            "If you took the time to read all of my stupid service ideas- thank you, love you, bye! Now go check out some of my other pages."
+        ]
+    }
+}
