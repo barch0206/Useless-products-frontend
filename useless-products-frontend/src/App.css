@@ -210,7 +210,8 @@ input {
 
 @media (max-width: 640px) {
   .menu-label {
-    display: none;
+    display: inline-block;
+    font-size: 0.9rem;
   }
 }
 
