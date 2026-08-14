@@ -1,8 +1,14 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import App from './App';
 
-test('renders learn react link', () => {
+test('shows the Stupid System Designs section and its elevator design placeholder', async () => {
+  const user = userEvent.setup();
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: /menu/i }));
+  await user.click(screen.getByRole('button', { name: /stupid system designs/i }));
+
+  expect(screen.getByText(/stupid system designs/i)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /elevator design/i })).toBeInTheDocument();
 });

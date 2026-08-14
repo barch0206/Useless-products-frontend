@@ -12,6 +12,8 @@ import Jokes from './Jokes';
 import CorporateLifeHacks from './CorporateLifeHacks';
 import GloriousIncompetence from './GloriousIncompetence';
 import StupidServices from './StupidServices';
+import StupidSystemDesigns from './StupidSystemDesigns';
+import ElevatorDesign from './ElevatorDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -45,12 +47,13 @@ const formatPrice = (value) => {
 
 const MENU_ITEMS = [
   { page: 'main', label: 'Home Page' },
-  { page: 'all', label: 'View All Products' },
+  { page: 'all', label: 'Stupid Products' },
+  { page: 'system-designs', label: 'Stupid System Designs' },
+  { page: 'services', label: 'Stupid Services' },
   { page: 'search', label: 'Search Page' },
-  { page: 'jokes', label: 'Programmer Jokes' },
+  { page: 'jokes', label: 'Stupid Programmer Jokes' },
   { page: 'corporate', label: 'Corporate Life Hacks' },
   { page: 'incompetence', label: 'Glorious Incompetence' },
-  { page: 'services', label: 'Stupid Services' },
   { page: 'clown', label: 'CLOWNS: A Threat to Society' },
   { page: 'about', label: 'About Us' },
   { page: 'cart', label: 'Shopping Cart' },
@@ -62,7 +65,7 @@ function Header({ theme, currentPage, searchQuery, setSearchQuery, onSearch, tog
       <header className="header">
         <div className="header-brand">
           <div className="logo"><span><s> Practically</s></span> <span className="highlight"> Stupidly</span> Designed Products</div>
-          <p className="brand-subtitle">A Personally curated list of intentionally useless inventions.</p>
+          <p className="brand-subtitle">We do it the right way first, then the stupid way.</p>
         </div>
 
         <form className="search-container" onSubmit={onSearch}>
@@ -150,9 +153,14 @@ const DATA = [
   { id: 23, name: "Screenless Phone", desc: "Reconnect with reality. A premium titanium block with zero distractions. No battery required.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_retrofuturistic_smartphone_with_a_distinctive_d_0.jpg" },
 ];
 
+const CURRENT_PAGE_KEY = 'useless-products-current-page';
+
 function App() {
   const [theme, setTheme] = useState('dark');
-  const [currentPage, setCurrentPage] = useState('main');
+  const [currentPage, setCurrentPage] = useState(() => {
+    if (typeof window === 'undefined') return 'main';
+    return window.sessionStorage.getItem(CURRENT_PAGE_KEY) || 'main';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [quantityById, setQuantityById] = useState({});
@@ -306,6 +314,165 @@ function App() {
     };
   };
 
+  const elevatorDesignCode = `#include <bits/stdc++.h>
+using namespace std;
+
+enum class Direction { UP, DOWN, IDLE };
+
+class Elevator {
+    int id;
+    int floor;
+    Direction direction;
+    set<int> requests;
+
+public:
+    explicit Elevator(int elevatorId)
+        : id(elevatorId), floor(0), direction(Direction::IDLE) {}
+
+    int getId() const { return id; }
+    int getFloor() const { return floor; }
+    Direction getDirection() const { return direction; }
+
+    void addFloor(int floorId) {
+        requests.insert(floorId);
+    }
+
+    void removeFloor(int floorId) {
+        requests.erase(floorId);
+    }
+
+    void tick() {
+        if (requests.count(floor)) {
+            requests.erase(floor);
+            cout << "Elevator " << id << " opened at floor " << floor << '\n';
+            return;
+        }
+
+        if (requests.empty()) {
+            direction = Direction::IDLE;
+            return;
+        }
+
+        if (direction == Direction::IDLE) {
+            int bestFloor = *requests.begin();
+            int minDistance = INT_MAX;
+
+            for (int reqFloor : requests) {
+                int distance = abs(floor - reqFloor);
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    bestFloor = reqFloor;
+                }
+            }
+
+            direction = (bestFloor < floor) ? Direction::DOWN : Direction::UP;
+        }
+
+        if (direction == Direction::UP) {
+            if (floor < 9) {
+                ++floor;
+            } else {
+                direction = Direction::DOWN;
+                --floor;
+            }
+        } else if (direction == Direction::DOWN) {
+            if (floor > 0) {
+                --floor;
+            } else {
+                direction = Direction::UP;
+                ++floor;
+            }
+        }
+    }
+};
+
+class ElevatorController {
+    vector<Elevator> elevators;
+
+public:
+    ElevatorController() {
+        for (int i = 1; i <= 3; ++i) {
+            elevators.emplace_back(i);
+        }
+    }
+
+    int getDistance(Direction dir1, int floor1, Direction dir2, int floor2) const {
+        if (dir1 == Direction::UP) {
+            if (dir2 == Direction::UP) {
+                return (floor1 >= floor2) ? floor1 - floor2 : 100 + abs(floor1 - floor2);
+            }
+            if (dir2 == Direction::IDLE) return abs(floor1 - floor2);
+            return 10 + floor1 + floor2;
+        }
+
+        if (dir2 == Direction::DOWN) {
+            return (floor1 <= floor2) ? floor2 - floor1 : 100 + floor1 - floor2;
+        }
+        if (dir2 == Direction::IDLE) return abs(floor1 - floor2);
+        return 10 + floor1 + floor2;
+    }
+
+    void callElevator(int floor, Direction dir) {
+        if (floor < 0 || floor > 9) {
+            cout << "Elevator call failed: invalid floor\n";
+            return;
+        }
+
+        int bestElevatorIdx = -1;
+        int bestDistance = INT_MAX;
+
+        for (int i = 0; i < static_cast<int>(elevators.size()); ++i) {
+            int elevatorFloor = elevators[i].getFloor();
+            Direction elevatorDir = elevators[i].getDirection();
+            int distance = getDistance(dir, floor, elevatorDir, elevatorFloor);
+
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestElevatorIdx = i;
+            }
+        }
+
+        elevators[bestElevatorIdx].addFloor(floor);
+        cout << "Elevator call success: elevator " << bestElevatorIdx + 1 << " is assigned!\n";
+    }
+
+    void pressFloor(int elevatorId, int floor) {
+        elevators[elevatorId - 1].addFloor(floor);
+        cout << "Floor " << floor << " pressed for elevator " << elevatorId << '\n';
+    }
+
+    void simulateTick() {
+        for (auto &elevator : elevators) {
+            elevator.tick();
+        }
+    }
+};
+
+int main() {
+    ElevatorController controller;
+
+    cout << "--- Starting Elevator Simulation ---\n";
+
+    controller.callElevator(5, Direction::UP);
+    controller.callElevator(8, Direction::DOWN);
+    controller.callElevator(2, Direction::UP);
+
+    for (int t = 1; t <= 40; ++t) {
+        cout << "\n[Time: " << t << "]\n";
+
+        if (t == 6) {
+            controller.pressFloor(1, 9);
+        }
+        if (t == 15) {
+            controller.callElevator(0, Direction::UP);
+        }
+
+        controller.simulateTick();
+    }
+
+    return 0;
+}`;
+
   useEffect(() => {
     statusRef.current = serverStatus;
   }, [serverStatus]);
@@ -319,7 +486,11 @@ function App() {
           ? '/jokes'
           : currentPage === 'services'
             ? '/services'
-            : `/${currentPage}`;
+            : currentPage === 'system-designs'
+              ? '/system-designs'
+              : currentPage === 'elevator-design'
+                ? '/elevator-design'
+                : `/${currentPage}`;
 
     const pageTitle = currentPage === 'main'
       ? 'Home Page'
@@ -333,9 +504,13 @@ function App() {
               ? 'Glorious Incompetence'
               : currentPage === 'services'
                 ? 'Stupid Services'
-                : currentPage === 'clown'
-                  ? 'CLOWNS: A Threat to Society'
-                  : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+                : currentPage === 'system-designs'
+                  ? 'Stupid System Designs'
+                  : currentPage === 'elevator-design'
+                    ? 'Elevator Design'
+                    : currentPage === 'clown'
+                      ? 'CLOWNS: A Threat to Society'
+                      : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -346,19 +521,24 @@ function App() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    window.sessionStorage.setItem(CURRENT_PAGE_KEY, currentPage);
+  }, [currentPage]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
   useEffect(() => {
     let successTimer;
     let retryTimer;
-    let controller = new AbortController(); 
+    let controller = new AbortController();
 
     const checkHealth = async () => {
       window.clearTimeout(retryTimer);
       window.clearTimeout(successTimer);
       controller.abort();
-      controller = new AbortController(); 
+      controller = new AbortController();
 
       if (statusRef.current !== 'connected') {
         setServerStatus('connecting');
@@ -367,7 +547,7 @@ function App() {
 
       try {
         const response = await fetch('https://useless-products-backend.onrender.com/api/v1/health', {
-          signal: controller.signal 
+          signal: controller.signal
         });
 
         if (response.ok) {
@@ -527,6 +707,31 @@ function App() {
         <StupidServices
           theme={theme}
           onBackClick={handleBackToMain}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'system-designs') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <StupidSystemDesigns
+          theme={theme}
+          onBackClick={handleBackToMain}
+          onOpenDesign={(designId) => handleNavigate(designId === 'elevator-design' ? 'elevator-design' : 'system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'elevator-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <ElevatorDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
         />
       </div>
     );
