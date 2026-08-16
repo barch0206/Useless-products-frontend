@@ -31,13 +31,11 @@ function Disclaimer({ theme }) {
                 </div>
                 <div className="tos-modal-content">
                     <p>
-                        This website is a parody. The products listed are fictional or intentionally useless. No real orders
-                        will be fulfilled and no shipments will be sent. Enjoy the absurdity, but do not rely on this site for
-                        actual purchases.
+                        Heyyyy!!!! Explore my stupid products, system designs, services, and more!
+                        <br></br>
+                        <i>NOTE: Website preserves resources by putting the servers to sleep, so it may take upto a minute show all features</i>
                     </p>
-                    <p style={{ marginTop: 16, fontSize: '0.95rem', opacity: 0.85 }}>
-                        <strong>Note:</strong> The backend runs on a free tier server. On your first visit, it may take up to a minute to fully initialize. Once connected, all features like search and product browsing will be available. TILL THEN, CHECK OUT THE OTHER PAGES(via Menu) AND HAVE FUN! (Or, you know, refresh the page after a bit.)
-                    </p>
+
                     <div style={{ marginTop: 20, textAlign: 'right' }}>
                         <button className="refresh-btn" onClick={dismiss}>I Understand</button>
                     </div>

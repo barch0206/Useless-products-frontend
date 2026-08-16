@@ -122,9 +122,135 @@ int main() {
 const cachePatterns = [
     'LRU (Least Recently Used): keeps the most recently accessed item near the front.',
     'LFU (Least Frequently Used): tracks access counts, evicting the item used least often.',
-    'Write-through cache: updates the backing store immediately on every write.',
-    'Write-back cache: delays persistence and flushes data later when the cache line is replaced.',
+    'FIFO (First In, First Out): evicts the oldest data added to the cache first.',
+    'TTL (Time-To-Live): automatically removes data after a fixed, predetermined period.'
 ];
+
+
+const stupidCacheCode = String.raw`
+#include <bits/stdc++.h>
+#include <chrono>
+#include <thread>
+using namespace std;
+
+template <typename K, typename V>
+class StupidCache {
+private:
+    class Node {
+    public:
+        K key;
+        V value;
+        Node *prev;
+        Node *next;
+        
+        Node(K k, V v): key(k), value(v), prev(nullptr), next(nullptr) {}
+    };
+
+    int capacity = 1; // Strictly enforced. One is more than enough.
+    Node* head;
+    Node* tail;
+    unordered_map<K, Node*> cacheMap;
+  
+    // We still use a doubly linked list just for the unnecessary overhead!
+    void addNode(Node* node){
+        Node* nextNode = head->next;
+        node->next = nextNode;
+        node->prev = head;
+        head->next = node;
+        nextNode->prev = node;
+    }
+  
+    void removeNode(Node* node){
+        Node *prevNode = node->prev;
+        Node* nextNode = node->next;
+        prevNode->next = nextNode;
+        nextNode->prev = prevNode;
+    }
+
+    // The core feature of this cache
+    void inflictPain() {
+        cout << "  [Network] Simulating lag... please wait 500ms..." << endl;
+        this_thread::sleep_for(chrono::milliseconds(500));
+    }
+
+public:
+    StupidCache() {
+        cout << "[StupidCache] Booting up. Capacity strictly limited to 1." << endl;
+        head = new Node(K(), V());
+        tail = new Node(K(), V());
+        head->next = tail;
+        tail->prev = head;
+    }
+    
+    // Always returns false. Always.
+    bool get(K key, V &val) {
+        cout << "\n[StupidCache] GET request for key: " << key << endl;
+        inflictPain(); // Guarantee the latency experience
+        
+        if (cacheMap.find(key) != cacheMap.end()) {
+            cout << "  [StupidCache] Wow, a cache HIT! Key " << key << " is actually here!" << endl;
+            
+            // Immediately evict it on access. 
+            Node *node = cacheMap[key];
+            removeNode(node);
+            cacheMap.erase(key);
+            delete node;
+            
+            cout << "  [StupidCache] ...but I deleted it. Go fetch it from the database yourself." << endl;
+        } else {
+            cout << "  [StupidCache] Cache MISS." << endl;
+        }
+        
+        // Reject all cache hits
+        return false; 
+    }
+    
+    void put(K key, V value) {
+        cout << "\n[StupidCache] PUT request for key: " << key << ", value: " << value << endl;
+        inflictPain(); // Put requests deserve lag too
+        
+        // If there's literally anything in the cache, evict it to maintain capacity of 1
+        if (!cacheMap.empty()) {
+            Node *lastNode = tail->prev;
+            K evictedKey = lastNode->key; 
+            
+            cout << "  [StupidCache] Cache full (size = 1)! Evicting key: " << evictedKey << endl;
+            
+            removeNode(lastNode);
+            cacheMap.erase(evictedKey);
+            delete lastNode;
+        }
+        
+        cout << "  [StupidCache] Storing key: " << key << " (It will be deleted the moment you ask for it)" << endl;
+        Node *newNode = new Node(key, value);
+        addNode(newNode);
+        cacheMap[key] = newNode;
+    }
+};
+
+int main() {
+    StupidCache<int, string> cache;
+    string val = "";
+
+    // 1. Put something in
+    cache.put(1, "User Data");
+
+    // 2. Try to get it (It exists, but the cache will delete it and return false)
+    if (!cache.get(1, val)) {
+        cout << ">>> Caller: Fine, I'll go query the database." << endl;
+        // Simulating the user fetching from DB and putting it back
+        cache.put(1, "User Data");
+    }
+
+    // 3. Put a new item in (Instantly evicts key 1 because capacity is 1)
+    cache.put(2, "Settings");
+
+    // 4. Try to get key 1 again
+    cache.get(1, val);
+
+    return 0;
+}
+`;
 
 function CacheDesign({ theme, onBackClick }) {
     const [copied, setCopied] = useState(false);
@@ -206,7 +332,7 @@ function CacheDesign({ theme, onBackClick }) {
                         </div>
 
                         <div className="design-section">
-                            <h2>Common Cache Patterns</h2>
+                            <h2>Common Cache Eviction Patterns</h2>
                             <ul>
                                 {cachePatterns.map((entry) => (
                                     <li key={entry}>{entry}</li>
@@ -216,7 +342,7 @@ function CacheDesign({ theme, onBackClick }) {
 
                         <div className="design-section">
                             <div className="design-code-header">
-                                <h2>C++ Sample</h2>
+                                <h2>LRU Cache sample:</h2>
                                 <button type="button" className="copy-code-btn" onClick={handleCopyCode}>
                                     {copied ? 'Copied!' : 'Copy code'}
                                 </button>
@@ -224,6 +350,12 @@ function CacheDesign({ theme, onBackClick }) {
                             <pre className="design-code-block"><code>{lruCacheCode}</code></pre>
                         </div>
 
+                        <div className="design-section stupid-design-section">
+                            <div className="design-code-header">
+                                <h2>Stupid Cache</h2>
+                            </div>
+                            <pre className="design-code-block"><code>{stupidCacheCode}</code></pre>
+                        </div>
 
                     </div>
 

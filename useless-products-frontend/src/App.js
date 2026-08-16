@@ -48,13 +48,13 @@ const formatPrice = (value) => {
 
 const MENU_ITEMS = [
   { page: 'main', label: 'Home Page' },
-  { page: 'all', label: 'Stupid Products' },
   { page: 'system-designs', label: 'Stupid System Designs' },
   { page: 'services', label: 'Stupid Services' },
-  { page: 'search', label: 'Search Page' },
+  { page: 'all', label: 'Stupid Products' },
   { page: 'jokes', label: 'Stupid Programmer Jokes' },
+  { page: 'incompetence', label: 'Stupidly Incompetent' },
+  { page: 'search', label: 'Search Page' },
   { page: 'corporate', label: 'Corporate Life Hacks' },
-  { page: 'incompetence', label: 'Glorious Incompetence' },
   { page: 'clown', label: 'CLOWNS: A Threat to Society' },
   { page: 'about', label: 'About Us' },
   { page: 'cart', label: 'Shopping Cart' },
