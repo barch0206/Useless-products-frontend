@@ -1,0 +1,247 @@
+import React, { useState } from 'react';
+import './ElevatorDesign.css';
+
+const lruCacheCode = String.raw`
+#include <bits/stdc++.h>
+using namespace std;
+
+template <typename K, typename V>
+class LRUCache {
+private:
+    class Node {
+    public:
+        K key;
+        V value;
+        Node *prev;
+        Node *next;
+
+        Node(K k, V v) : key(k), value(v), prev(nullptr), next(nullptr) {}
+    };
+
+    int capacity = 0;
+    Node *head, *tail;
+    unordered_map<K, Node *> cacheMap;
+
+    void addNode(Node *node) {
+        cout << "  [LinkedList] Adding node with key: " << node->key << " to the front." << endl;
+        Node *nextNode = head->next;
+        node->next = nextNode;
+        node->prev = head;
+        head->next = node;
+        nextNode->prev = node;
+    }
+
+    void removeNode(Node *node) {
+        cout << "  [LinkedList] Removing node with key: " << node->key << " from its current position." << endl;
+        Node *prevNode = node->prev;
+        Node *nextNode = node->next;
+        prevNode->next = nextNode;
+        nextNode->prev = prevNode;
+    }
+
+public:
+    LRUCache(int cap) {
+        cout << "[Cache] Initializing cache with capacity: " << cap << endl;
+        capacity = cap;
+        head = new Node(K(), V());
+        tail = new Node(K(), V());
+        head->next = tail;
+        tail->prev = head;
+    }
+
+    bool get(K key, V &val) {
+        cout << "[Cache] GET request for key: " << key << endl;
+        if (cacheMap.find(key) == cacheMap.end()) {
+            cout << "  [Cache] Key " << key << " not found (Miss!)" << endl;
+            return false;
+        }
+
+        Node *node = cacheMap[key];
+        val = node->value;
+        cout << "  [Cache] Key " << key << " found (Hit!). Value: " << val << endl;
+        removeNode(node);
+        addNode(node);
+        return true;
+    }
+
+    void put(K key, V value) {
+        cout << "[Cache] PUT request for key: " << key << ", value: " << value << endl;
+        if (cacheMap.find(key) == cacheMap.end()) {
+            if (cacheMap.size() == capacity) {
+                Node *lastNode = tail->prev;
+                K evictedKey = lastNode->key;
+                cout << "  [Cache] Capacity full! Evicting LRU key: " << evictedKey << endl;
+                removeNode(lastNode);
+                cacheMap.erase(evictedKey);
+                delete (lastNode);
+            }
+
+            cout << "  [Cache] Inserting new key: " << key << endl;
+            Node *newNode = new Node(key, value);
+            addNode(newNode);
+            cacheMap[key] = newNode;
+        } else {
+            cout << "  [Cache] Key " << key << " already exists. Updating value to: " << value << endl;
+            Node *node = cacheMap[key];
+            node->value = value;
+            removeNode(node);
+            addNode(node);
+        }
+    }
+};
+
+int main() {
+    cout << "--- Testing LRU Cache (Capacity: 2) ---" << endl;
+
+    LRUCache<int, int> cache(2);
+    int val = 0;
+
+    cout << "\n>>> put(1, 10)" << endl;
+    cache.put(1, 10);
+
+    cout << "\n>>> put(2, 20)" << endl;
+    cache.put(2, 20);
+
+    cout << "\n>>> get(1)" << endl;
+    if (cache.get(1, val)) {
+        cout << "Result: " << val << " (Expected: 10)" << endl;
+    }
+
+    cout << "\n>>> put(3, 30) -> Should evict key 2" << endl;
+    cache.put(3, 30);
+
+    cout << "\n>>> get(2)" << endl;
+    if (!cache.get(2, val)) {
+        cout << "Result: failed. (Expected: Evicted successfully!)" << endl;
+    }
+
+    return 0;
+}
+`;
+
+const cachePatterns = [
+    'LRU (Least Recently Used): keeps the most recently accessed item near the front.',
+    'LFU (Least Frequently Used): tracks access counts, evicting the item used least often.',
+    'Write-through cache: updates the backing store immediately on every write.',
+    'Write-back cache: delays persistence and flushes data later when the cache line is replaced.',
+];
+
+function CacheDesign({ theme, onBackClick }) {
+    const [copied, setCopied] = useState(false);
+
+    const handleCopyCode = async () => {
+        try {
+            await navigator.clipboard.writeText(lruCacheCode);
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1800);
+        } catch (error) {
+            console.error('Copy failed:', error);
+            setCopied(false);
+        }
+    };
+
+    return (
+        <div className={`app ${theme}`}>
+            <main className="system-design-page">
+                <section className="system-designs-header-section">
+                    <div className="system-designs-header">
+                        <div className="system-designs-header-copy">
+                            <h1>Cache Design</h1>
+                            <p className="system-designs-subtitle">
+                                A cache is just a tiny notepad to quickly lookup the most used/recent data.
+                            </p>
+                        </div>
+                        <button className="back-btn" onClick={onBackClick}>
+                            Back to Designs
+                        </button>
+                    </div>
+                </section>
+
+                <section className="system-designs-content">
+                    <div className="system-design-article">
+                        <div className="design-section">
+                            <h2>Functional Requirements</h2>
+                            <ul>
+                                <li>Store values for frequent reads without making the backing store do all the work.</li>
+                                <li>Serve a fast hit lookup for common keys and a fast miss path for new ones.</li>
+                                <li>Evict stale or low-value entries when capacity is reached.</li>
+                                <li>Support updates to existing keys without duplicating state or corrupting ordering.</li>
+                                <li>Keep the cache logical enough to explain to a teammate without a whiteboard and three coffees (..adds smiley face) </li>
+                                <li>Handle high read rates while still preserving some sense of predictability.</li>
+                            </ul>
+                        </div>
+
+                        <div className="design-section">
+                            <h2>Design</h2>
+                            <ul>
+                                <li>Use a hash map for O(1) key lookup and a doubly linked list for eviction ordering.</li>
+                                <li>Head of the list is the most recently used item, tail is the least recently used item.</li>
+                                <li>On a GET call, move the accessed node to the front and return the value.</li>
+                                <li>On a PUT call for a new key, insert at the front and evict the tail if capacity is full.</li>
+                                <li>On a PUT call for an existing key, update the value and move the node to the front.</li>
+                                <li>The system can be extended with TTLs, async refreshes, and shard-level partitioning for larger workloads.</li>
+                                <li>A good implementation separates eviction policy, metadata, and storage logic so the whole thing does not become a single pile of mystery pointers.</li>
+                            </ul>
+                        </div>
+
+                        <div className="design-section stupid-design-section">
+                            <h2>Stupid Design</h2>
+                            <ul>
+                                <li>Keep cache size to 1 entry and evict it on every access, even if the same key is requested repeatedly.</li>
+                                <li>Reject all cache hits and always fetch from the source, just to make sure the user experiences the full latency of a network request.</li>
+                                <li>Use a SPECIAL cache that only stores the most recently accessed item and immediately evicts it on any access.</li>
+                                <li>Or...for the real latency experience, just add a 500ms delay to every call(regardless of hit/miss).</li>
+                            </ul>
+                        </div>
+
+                        <div className="design-section">
+                            <h2>Main Entities</h2>
+                            <ul>
+                                <li>Hash map: key to node pointer</li>
+                                <li>Doubly linked list: ordering by recency</li>
+                                <li>Node: key, value, prev, next</li>
+                                <li>Capacity: maximum number of entries before eviction</li>
+                                <li>GET/PUT: the public cache API</li>
+                            </ul>
+                        </div>
+
+                        <div className="design-section">
+                            <h2>Common Cache Patterns</h2>
+                            <ul>
+                                {cachePatterns.map((entry) => (
+                                    <li key={entry}>{entry}</li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="design-section">
+                            <div className="design-code-header">
+                                <h2>C++ Sample</h2>
+                                <button type="button" className="copy-code-btn" onClick={handleCopyCode}>
+                                    {copied ? 'Copied!' : 'Copy code'}
+                                </button>
+                            </div>
+                            <pre className="design-code-block"><code>{lruCacheCode}</code></pre>
+                        </div>
+
+
+                    </div>
+
+                    <div className="system-designs-footer-note">
+                        Try it out, break it, then call it a feature.
+                    </div>
+
+                    <button className="back-btn" onClick={onBackClick}>
+                        Back to Designs
+                    </button>
+                </section>
+            </main>
+
+            <footer className="footer">
+                <p>© 2026 StupidDesigns.com. All rights reserved. Not that anyone actually wants them.</p>
+            </footer>
+        </div>
+    );
+}
+
+export default CacheDesign;

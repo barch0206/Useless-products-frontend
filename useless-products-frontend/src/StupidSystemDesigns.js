@@ -7,6 +7,10 @@ const designIdeas = [
         title: 'Elevator Design',
     },
     {
+        id: 'cache-design',
+        title: 'Cache Design',
+    },
+    {
         id: 'parking-garage',
         title: 'Parking Garage Design',
     },
@@ -25,7 +29,8 @@ function StupidSystemDesigns({ theme, onBackClick, onOpenDesign }) {
                         <div>
                             <h1>Stupid System Designs</h1>
                             <p className="system-designs-subtitle">
-                                So...the plan is that I'll do it the somewhat-correct way first, then the stupid way. Will try to make it as completely stupid as I can. 
+                                <i>For the software architects who want to see how NOT to design systems. </i><br></br>
+                                (I was sweet enough to add some decently good logic before the crappy logic, so...you're welcome!)
                             </p>
                         </div>
                         <button className="back-btn" onClick={onBackClick}>
@@ -38,13 +43,12 @@ function StupidSystemDesigns({ theme, onBackClick, onOpenDesign }) {
                     <div className="system-designs-grid">
                         {designIdeas.map((design) => (
                             <article key={design.id} className="system-design-card">
-                                <h2>{design.title}</h2>
                                 <button
                                     type="button"
                                     className="system-design-link"
                                     onClick={() => onOpenDesign?.(design.id)}
                                 >
-                                    Open {design.title}
+                                    {design.title}
                                 </button>
                             </article>
                         ))}

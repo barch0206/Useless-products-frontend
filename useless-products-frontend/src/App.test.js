@@ -1,14 +1,42 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+
+jest.mock('react-ga4', () => ({
+  __esModule: true,
+  default: {
+    initialize: jest.fn(),
+    send: jest.fn(),
+  },
+}));
+
+beforeEach(() => {
+  Object.defineProperty(window, 'scrollTo', {
+    value: jest.fn(),
+    writable: true,
+  });
+});
+
 import App from './App';
 
-test('shows the Stupid System Designs section and its elevator design placeholder', async () => {
-  const user = userEvent.setup();
+test('shows the Stupid System Designs section and lets the title open the elevator and cache design pages', async () => {
   render(<App />);
 
-  await user.click(screen.getByRole('button', { name: /menu/i }));
-  await user.click(screen.getByRole('button', { name: /stupid system designs/i }));
+  await userEvent.click(screen.getByRole('button', { name: /menu/i }));
+  await userEvent.click(screen.getByRole('button', { name: /stupid system designs/i }));
 
-  expect(screen.getByText(/stupid system designs/i)).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /elevator design/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /stupid system designs/i })).toBeInTheDocument();
+
+  const elevatorTitle = screen.getByRole('button', { name: /^elevator design$/i });
+  expect(elevatorTitle).toBeInTheDocument();
+
+  const cacheTitle = screen.getByRole('button', { name: /^cache design$/i });
+  expect(cacheTitle).toBeInTheDocument();
+
+  await userEvent.click(elevatorTitle);
+  expect(screen.getByRole('heading', { name: /elevator design/i })).toBeInTheDocument();
+
+  const backButtons = screen.getAllByRole('button', { name: /back to designs/i });
+  await userEvent.click(backButtons[0]);
+  await userEvent.click(cacheTitle);
+  expect(screen.getByRole('heading', { name: /cache design/i })).toBeInTheDocument();
 });
