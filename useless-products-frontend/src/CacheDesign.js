@@ -127,6 +127,194 @@ const cachePatterns = [
 ];
 
 
+const lfuCacheCode = String.raw`
+#include <iostream>
+#include <unordered_map>
+#include <string>
+
+using namespace std;
+
+template <typename K, typename V>
+class LFUCache {
+private:
+    class Node {
+    public:
+        K key;
+        V value;
+        int count;
+        Node *prev, *next;
+
+        Node(K k, V v) : key(k), value(v), count(1), prev(nullptr), next(nullptr) {}
+    };
+
+    class LinkedList {
+    public:
+        Node *head, *tail;
+        int size;
+
+        LinkedList() {
+            head = new Node(K(), V());
+            tail = new Node(K(), V());
+            head->next = tail;
+            tail->prev = head;
+            size = 0;
+        }
+
+        ~LinkedList() {
+            delete head;
+            delete tail;
+        }
+
+        void removeNode(Node* node) {
+            Node* prevNode = node->prev;
+            Node* nextNode = node->next;
+            prevNode->next = nextNode;
+            nextNode->prev = prevNode;
+            size--;
+        }
+
+        void addNode(Node* node) {
+            Node* nextNode = head->next;
+            head->next = node;
+            node->prev = head;
+            node->next = nextNode;
+            nextNode->prev = node;
+            size++;
+        }
+
+        Node* getLFUNode() {
+            return tail->prev;
+        }
+    };
+
+    int capacity;
+    int minCount;
+
+    unordered_map<K, Node*> cacheMap;
+    unordered_map<int, LinkedList*> frequencyMap;
+
+    void updateNodeCount(Node* node) {
+        int presCount = node->count;
+
+        LinkedList* oldList = frequencyMap[presCount];
+        oldList->removeNode(node);
+
+        if (presCount == minCount && oldList->size == 0) {
+            minCount++;
+        }
+
+        if (oldList->size == 0) {
+            frequencyMap.erase(presCount);
+            delete oldList;
+        }
+
+        node->count++;
+        if (!frequencyMap.count(node->count)) {
+            frequencyMap[node->count] = new LinkedList();
+        }
+        frequencyMap[node->count]->addNode(node);
+    }
+
+public:
+    LFUCache(int cap) : capacity(cap), minCount(0) {}
+
+    ~LFUCache() {
+        for (auto& pair : frequencyMap) {
+            delete pair.second;
+        }
+        for (auto& pair : cacheMap) {
+            delete pair.second;
+        }
+    }
+
+    bool get(K key, V &value) {
+        if (capacity == 0 || !cacheMap.count(key)) {
+            cout << "  [GET] Key " << key << " -> MISS\n";
+            return false;
+        }
+
+        Node* node = cacheMap[key];
+        value = node->value;
+        updateNodeCount(node);
+
+        cout << "  [GET] Key " << key << " -> HIT! Value: " << value << " (New Freq: " << node->count << ")\n";
+        return true;
+    }
+
+    void put(K key, V value) {
+        if (capacity == 0) return;
+
+        if (cacheMap.count(key)) {
+            cout << "  [PUT] Key " << key << " exists. Updating value to " << value << "\n";
+            Node* node = cacheMap[key];
+            node->value = value;
+            updateNodeCount(node);
+            return;
+        }
+
+        if (cacheMap.size() == capacity) {
+            LinkedList* minList = frequencyMap[minCount];
+            Node* lfuNode = minList->getLFUNode();
+
+            cout << "  [PUT] Cache Full! Evicting LFU Key: " << lfuNode->key << " (Freq: " << lfuNode->count << ")\n";
+
+            cacheMap.erase(lfuNode->key);
+            minList->removeNode(lfuNode);
+
+            if (minList->size == 0) {
+                frequencyMap.erase(minCount);
+                delete minList;
+            }
+            delete lfuNode;
+        }
+
+        cout << "  [PUT] Inserting new Key: " << key << " with Value: " << value << "\n";
+        Node* newNode = new Node(key, value);
+        cacheMap[key] = newNode;
+
+        if (!frequencyMap.count(1)) {
+            frequencyMap[1] = new LinkedList();
+        }
+        frequencyMap[1]->addNode(newNode);
+
+        minCount = 1;
+    }
+};
+
+int main() {
+    cout << "--- Testing O(1) Templated LFU Cache (Capacity: 2) ---\n";
+    cout << "--- Using <int, string> mapping ---\n\n";
+
+    LFUCache<int, string> cache(2);
+    string val;
+
+    cout << "1. Filling cache with Keys 1 and 2:\n";
+    cache.put(1, "Apple");
+    cache.put(2, "Banana");
+
+    cout << "\n2. Accessing Key 1 twice (increasing its frequency to 3):\n";
+    cache.get(1, val);
+    cache.get(1, val);
+
+    cout << "\n3. Inserting Key 3 (Triggers Eviction of Freq 1 item):\n";
+    cache.put(3, "Cherry");
+
+    cout << "\n4. Verifying Cache State:\n";
+    cache.get(2, val);
+    cache.get(1, val);
+
+    cout << "\n5. Testing Tie-Breaking (LRU policy within same frequency group):\n";
+    cache.put(4, "Date");
+
+    cout << "\n6. Final State Checks:\n";
+    cache.get(3, val);
+    cache.get(4, val);
+
+    cout << "\n--- All tests completed! ---\n";
+    return 0;
+}
+`;
+
 const stupidCacheCode = String.raw`
 #include <bits/stdc++.h>
 #include <chrono>
@@ -253,16 +441,22 @@ int main() {
 `;
 
 function CacheDesign({ theme, onBackClick }) {
-    const [copied, setCopied] = useState(false);
+    const [copied, setCopied] = useState({
+        lru: false,
+        lfu: false,
+        stupid: false,
+    });
 
-    const handleCopyCode = async () => {
+    const handleCopyCode = async (codeKey, codeText) => {
         try {
-            await navigator.clipboard.writeText(lruCacheCode);
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1800);
+            await navigator.clipboard.writeText(codeText);
+            setCopied((prev) => ({ ...prev, [codeKey]: true }));
+            window.setTimeout(() => {
+                setCopied((prev) => ({ ...prev, [codeKey]: false }));
+            }, 1800);
         } catch (error) {
             console.error('Copy failed:', error);
-            setCopied(false);
+            setCopied((prev) => ({ ...prev, [codeKey]: false }));
         }
     };
 
@@ -343,16 +537,29 @@ function CacheDesign({ theme, onBackClick }) {
                         <div className="design-section">
                             <div className="design-code-header">
                                 <h2>LRU Cache sample:</h2>
-                                <button type="button" className="copy-code-btn" onClick={handleCopyCode}>
-                                    {copied ? 'Copied!' : 'Copy code'}
+                                <button type="button" className="copy-code-btn" onClick={() => handleCopyCode('lru', lruCacheCode)}>
+                                    {copied.lru ? 'Copied!' : 'Copy code'}
                                 </button>
                             </div>
                             <pre className="design-code-block"><code>{lruCacheCode}</code></pre>
                         </div>
 
+                        <div className="design-section">
+                            <div className="design-code-header">
+                                <h2>LFU Cache sample:</h2>
+                                <button type="button" className="copy-code-btn" onClick={() => handleCopyCode('lfu', lfuCacheCode)}>
+                                    {copied.lfu ? 'Copied!' : 'Copy code'}
+                                </button>
+                            </div>
+                            <pre className="design-code-block"><code>{lfuCacheCode}</code></pre>
+                        </div>
+
                         <div className="design-section stupid-design-section">
                             <div className="design-code-header">
                                 <h2>Stupid Cache</h2>
+                                <button type="button" className="copy-code-btn" onClick={() => handleCopyCode('stupid', stupidCacheCode)}>
+                                    {copied.stupid ? 'Copied!' : 'Copy code'}
+                                </button>
                             </div>
                             <pre className="design-code-block"><code>{stupidCacheCode}</code></pre>
                         </div>
