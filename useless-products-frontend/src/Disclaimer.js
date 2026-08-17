@@ -33,7 +33,7 @@ function Disclaimer({ theme }) {
                     <p>
                         Heyyyy!!!! Explore my stupid products, system designs, services, and more!
                         <br></br>
-                        <i>NOTE: Website preserves resources by putting the servers to sleep, so it may take upto a minute show all features</i>
+                        <i>NOTE: Website preserves resources by putting the servers to sleep, so it may take upto a minute to load all features(or refresh page)</i>
                     </p>
 
                     <div style={{ marginTop: 20, textAlign: 'right' }}>

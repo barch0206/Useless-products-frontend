@@ -519,7 +519,7 @@ int main() {
                       : currentPage === 'atm-design'
                         ? 'ATM Design'
                         : currentPage === 'clown'
-                          ? 'CLOWNS: A Threat to Society'
+                          ? 'CLOWNS PAGE'
                           : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
