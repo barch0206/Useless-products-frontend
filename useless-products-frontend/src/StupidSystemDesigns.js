@@ -11,6 +11,10 @@ const designIdeas = [
         title: 'Cache Design',
     },
     {
+        id: 'atm-design',
+        title: 'ATM Design',
+    },
+    {
         id: 'parking-garage',
         title: 'Parking Garage Design',
     },

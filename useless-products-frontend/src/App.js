@@ -15,6 +15,7 @@ import StupidServices from './StupidServices';
 import StupidSystemDesigns from './StupidSystemDesigns';
 import ElevatorDesign from './ElevatorDesign';
 import CacheDesign from './CacheDesign';
+import ATMDesign from './ATMDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -493,7 +494,9 @@ int main() {
                 ? '/elevator-design'
                 : currentPage === 'cache-design'
                   ? '/cache-design'
-                  : `/${currentPage}`;
+                  : currentPage === 'atm-design'
+                    ? '/atm-design'
+                    : `/${currentPage}`;
 
     const pageTitle = currentPage === 'main'
       ? 'Home Page'
@@ -513,9 +516,11 @@ int main() {
                     ? 'Elevator Design'
                     : currentPage === 'cache-design'
                       ? 'Cache Design'
-                      : currentPage === 'clown'
-                        ? 'CLOWNS: A Threat to Society'
-                        : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+                      : currentPage === 'atm-design'
+                        ? 'ATM Design'
+                        : currentPage === 'clown'
+                          ? 'CLOWNS: A Threat to Society'
+                          : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -724,7 +729,9 @@ int main() {
         <StupidSystemDesigns
           theme={theme}
           onBackClick={handleBackToMain}
-          onOpenDesign={(designId) => handleNavigate(designId === 'elevator-design' || designId === 'cache-design' ? designId : 'system-designs')}
+          onOpenDesign={(designId) => handleNavigate(
+            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' ? designId : 'system-designs'
+          )}
         />
       </div>
     );
@@ -747,6 +754,18 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <CacheDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'atm-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <ATMDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
         />

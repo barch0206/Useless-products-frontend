@@ -18,7 +18,7 @@ beforeEach(() => {
 
 import App from './App';
 
-test('shows the Stupid System Designs section and lets the title open the elevator and cache design pages', async () => {
+test('shows the Stupid System Designs section and lets the title open the elevator, cache, and ATM design pages', async () => {
   render(<App />);
 
   await userEvent.click(screen.getByRole('button', { name: /menu/i }));
@@ -32,6 +32,9 @@ test('shows the Stupid System Designs section and lets the title open the elevat
   const cacheTitle = screen.getByRole('button', { name: /^cache design$/i });
   expect(cacheTitle).toBeInTheDocument();
 
+  const atmTitle = screen.getByRole('button', { name: /^atm design$/i });
+  expect(atmTitle).toBeInTheDocument();
+
   await userEvent.click(elevatorTitle);
   expect(screen.getByRole('heading', { name: /elevator design/i })).toBeInTheDocument();
 
@@ -39,4 +42,8 @@ test('shows the Stupid System Designs section and lets the title open the elevat
   await userEvent.click(backButtons[0]);
   await userEvent.click(cacheTitle);
   expect(screen.getByRole('heading', { name: /cache design/i })).toBeInTheDocument();
+
+  await userEvent.click(screen.getAllByRole('button', { name: /back to designs/i })[0]);
+  await userEvent.click(atmTitle);
+  expect(screen.getByRole('heading', { name: /atm design/i })).toBeInTheDocument();
 });
