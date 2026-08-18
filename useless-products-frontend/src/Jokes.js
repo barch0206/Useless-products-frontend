@@ -4,11 +4,22 @@ import './Jokes.css';
 const DEFAULT_BATCH = 20;
 const LOAD_MORE_THRESHOLD = 300;
 
-function Jokes({ theme, onBackClick }) {
+const formatPrice = (value) => {
+    return Number(value).toLocaleString('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0,
+    });
+};
+
+function Jokes({ theme, onBackClick, onAddToCart }) {
     const [jokes, setJokes] = useState([]);
     const [visibleCount, setVisibleCount] = useState(DEFAULT_BATCH);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [quantityById, setQuantityById] = useState({});
+    const [cartMessage, setCartMessage] = useState('');
+    const [justAddedId, setJustAddedId] = useState(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -57,6 +68,28 @@ function Jokes({ theme, onBackClick }) {
 
     const visibleJokes = jokes.slice(0, visibleCount);
 
+    const handleAddToCart = (joke, index, quantity) => {
+        if (!onAddToCart) return;
+
+        const normalizedQuantity = Math.max(1, Number(quantity) || 1);
+        const product = {
+            id: `joke-${index}`,
+            name: `Programmer Joke Pack ${index + 1}`,
+            desc: joke,
+            img: '',
+            price: 29 + index * 7,
+        };
+
+        onAddToCart(product, normalizedQuantity);
+        setQuantityById((prev) => ({ ...prev, [product.id]: 1 }));
+        setJustAddedId(product.id);
+        setCartMessage(`Added ${normalizedQuantity} × ${product.name} to the cart.`);
+        window.setTimeout(() => {
+            setJustAddedId(null);
+            setCartMessage('');
+        }, 1400);
+    };
+
     return (
         <div className={`app ${theme}`}>
             <main>
@@ -75,6 +108,10 @@ function Jokes({ theme, onBackClick }) {
                     </div>
                 </section>
 
+                {cartMessage && (
+                    <div className="cart-feedback">{cartMessage}</div>
+                )}
+
                 <section className="jokes-content">
                     {isLoading ? (
                         <div className="jokes-status">Loading jokes…</div>
@@ -87,6 +124,30 @@ function Jokes({ theme, onBackClick }) {
                                     <article key={`${index}-${joke.slice(0, 40)}`} className="joke-card">
                                         <span className="joke-index">{index + 1}.</span>
                                         <p>{joke}</p>
+                                        <div className="product-footer">
+                                            <span className="product-price">{formatPrice(29 + index * 7)}</span>
+                                            <div className="product-actions">
+                                                <label className="qty-label">
+                                                    Qty
+                                                    <input
+                                                        type="number"
+                                                        min="1"
+                                                        value={quantityById[`joke-${index}`] ?? 1}
+                                                        onChange={(event) => {
+                                                            const nextValue = Math.max(1, Number(event.target.value) || 1);
+                                                            setQuantityById((prev) => ({ ...prev, [`joke-${index}`]: nextValue }));
+                                                        }}
+                                                    />
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    className={`add-cart-btn ${justAddedId === `joke-${index}` ? 'added' : ''}`}
+                                                    onClick={() => handleAddToCart(joke, index, quantityById[`joke-${index}`] ?? 1)}
+                                                >
+                                                    {justAddedId === `joke-${index}` ? 'Added to cart' : 'Add to Cart'}
+                                                </button>
+                                            </div>
+                                        </div>
                                     </article>
                                 ))}
                             </div>

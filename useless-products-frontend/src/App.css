@@ -712,6 +712,12 @@ main {
   background: #00bfff;
 }
 
+.add-cart-btn.added {
+  background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+  box-shadow: 0 8px 18px rgba(16, 185, 129, 0.3);
+  color: #f0fdf4;
+}
+
 .cart-toast,
 .cart-feedback {
   margin: 0 auto;
@@ -724,6 +730,7 @@ main {
   border: 1px solid rgba(16, 185, 129, 0.28);
   text-align: center;
   font-weight: 600;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.12);
 }
 
 .footer {

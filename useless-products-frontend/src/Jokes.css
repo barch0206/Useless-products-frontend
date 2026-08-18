@@ -53,6 +53,23 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.joke-card p {
+    margin: 0;
+    line-height: 1.7;
+    color: var(--text-muted, #c0c0c0);
+}
+
+.joke-card .product-footer {
+    width: 100%;
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.joke-card .product-actions {
+    margin-left: auto;
+}
+
 .joke-index {
     font-weight: 700;
     color: var(--accent, #7d5ba6);

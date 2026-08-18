@@ -46,6 +46,23 @@
     font-size: 1.35rem;
 }
 
+.system-design-description {
+    margin: 0;
+    color: var(--text-muted, #c0c0c0);
+    line-height: 1.65;
+}
+
+.system-design-card .product-footer {
+    width: 100%;
+    margin-top: 0.25rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.system-design-card .product-actions {
+    margin-left: auto;
+}
+
 .system-design-link {
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 0.8rem;

@@ -4,11 +4,29 @@ import './StupidServices.css';
 const DEFAULT_BATCH = 20;
 const LOAD_MORE_THRESHOLD = 300;
 
-function StupidServices({ theme, onBackClick }) {
+const formatPrice = (value) => {
+    return Number(value).toLocaleString('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0,
+    });
+};
+
+const parseNumericPrice = (value) => {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    const match = String(value ?? '').match(/\d[\d,]*(?:\.\d+)?/);
+    if (!match) return 0;
+    return Number(match[0].replace(/,/g, '')) || 0;
+};
+
+function StupidServices({ theme, onBackClick, onAddToCart }) {
     const [entries, setEntries] = useState([]);
     const [visibleCount, setVisibleCount] = useState(DEFAULT_BATCH);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [quantityById, setQuantityById] = useState({});
+    const [cartMessage, setCartMessage] = useState('');
+    const [justAddedId, setJustAddedId] = useState(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -85,6 +103,28 @@ function StupidServices({ theme, onBackClick }) {
 
     const visibleEntries = entries.slice(0, visibleCount);
 
+    const handleAddToCart = (entry, quantity) => {
+        if (!onAddToCart) return;
+
+        const normalizedQuantity = Math.max(1, Number(quantity) || 1);
+        const product = {
+            id: `service-${entry.itemIndex ?? entry.title}`,
+            name: entry.title,
+            desc: entry.description || 'A premium useless service for your friction-filled future.',
+            img: '',
+            price: parseNumericPrice(entry.price),
+        };
+
+        onAddToCart(product, normalizedQuantity);
+        setQuantityById((prev) => ({ ...prev, [String(product.id)]: 1 }));
+        setJustAddedId(String(product.id));
+        setCartMessage(`Added ${normalizedQuantity} × ${entry.title} to the cart.`);
+        window.setTimeout(() => {
+            setJustAddedId(null);
+            setCartMessage('');
+        }, 1400);
+    };
+
     return (
         <div className={`app ${theme}`}>
             <main>
@@ -101,6 +141,10 @@ function StupidServices({ theme, onBackClick }) {
                         </button>
                     </div>
                 </section>
+
+                {cartMessage && (
+                    <div className="cart-feedback">{cartMessage}</div>
+                )}
 
                 <section className="services-content">
                     {isLoading ? (
@@ -120,6 +164,9 @@ function StupidServices({ theme, onBackClick }) {
                                     }
 
                                     if (entry.type === 'service') {
+                                        const itemKey = `service-${entry.itemIndex ?? index}`;
+                                        const quantityValue = quantityById[itemKey] ?? 1;
+
                                         return (
                                             <article key={`entry-${index}`} className="services-card">
                                                 <div className="services-index">#{entry.itemIndex}</div>
@@ -131,6 +178,30 @@ function StupidServices({ theme, onBackClick }) {
                                                     {entry.description && (
                                                         <p className="services-description">{entry.description}</p>
                                                     )}
+                                                    <div className="product-footer">
+                                                        <span className="product-price">{formatPrice(parseNumericPrice(entry.price))}</span>
+                                                        <div className="product-actions">
+                                                            <label className="qty-label">
+                                                                Qty
+                                                                <input
+                                                                    type="number"
+                                                                    min="1"
+                                                                    value={quantityValue}
+                                                                    onChange={(event) => {
+                                                                        const nextValue = Math.max(1, Number(event.target.value) || 1);
+                                                                        setQuantityById((prev) => ({ ...prev, [itemKey]: nextValue }));
+                                                                    }}
+                                                                />
+                                                            </label>
+                                                            <button
+                                                                type="button"
+                                                                className={`add-cart-btn ${justAddedId === String(`service-${entry.itemIndex ?? index}`) ? 'added' : ''}`}
+                                                                onClick={() => handleAddToCart(entry, quantityValue)}
+                                                            >
+                                                                {justAddedId === String(`service-${entry.itemIndex ?? index}`) ? 'Added to cart' : 'Add to Cart'}
+                                                            </button>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </article>
                                         );

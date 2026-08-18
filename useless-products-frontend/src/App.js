@@ -681,6 +681,7 @@ int main() {
         <Jokes
           theme={theme}
           onBackClick={handleBackToMain}
+          onAddToCart={updateCart}
         />
       </div>
     );
@@ -717,6 +718,7 @@ int main() {
         <StupidServices
           theme={theme}
           onBackClick={handleBackToMain}
+          onAddToCart={updateCart}
         />
       </div>
     );
@@ -732,6 +734,7 @@ int main() {
           onOpenDesign={(designId) => handleNavigate(
             designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' ? designId : 'system-designs'
           )}
+          onAddToCart={updateCart}
         />
       </div>
     );
