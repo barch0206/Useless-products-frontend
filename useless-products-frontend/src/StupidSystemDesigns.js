@@ -5,31 +5,31 @@ const designIdeas = [
     {
         id: 'elevator-design',
         title: 'Elevator Design',
-        description: 'A vertical transport system that turns hallway waits into a personality test.',
         price: 1299,
     },
     {
         id: 'cache-design',
         title: 'Cache Design',
-        description: 'A memory optimization layer that forgets your data in dramatic, highly educational ways.',
         price: 899,
     },
     {
         id: 'atm-design',
         title: 'ATM Design',
-        description: 'A cash-dispensing masterpiece with a suspiciously confident relationship to exact change.',
         price: 1449,
+    },
+    {
+        id: 'vending-machine-design',
+        title: 'Vending Machine Design',
+        price: 1199,
     },
     {
         id: 'parking-garage',
         title: 'Parking Garage Design',
-        description: 'A car storage concept built to ensure nobody ever finds the exit they started looking for.',
         price: 1099,
     },
     {
         id: 'wifi-router',
         title: 'Wi-Fi Router Architecture',
-        description: 'A networking marvel designed to sabotage optimism one dropped packet at a time.',
         price: 799,
     },
 ];
@@ -54,7 +54,7 @@ function StupidSystemDesigns({ theme, onBackClick, onOpenDesign, onAddToCart }) 
         const product = {
             id: design.id,
             name: design.title,
-            desc: design.description,
+            desc: '',
             img: '',
             price: Number(design.price) || 0,
         };
@@ -102,7 +102,6 @@ function StupidSystemDesigns({ theme, onBackClick, onOpenDesign, onAddToCart }) 
                                 >
                                     {design.title}
                                 </button>
-                                <p className="system-design-description">{design.description}</p>
                                 <div className="product-footer">
                                     <span className="product-price">{formatPrice(design.price)}</span>
                                     <div className="product-actions">

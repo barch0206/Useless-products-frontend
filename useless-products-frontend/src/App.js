@@ -16,6 +16,7 @@ import StupidSystemDesigns from './StupidSystemDesigns';
 import ElevatorDesign from './ElevatorDesign';
 import CacheDesign from './CacheDesign';
 import ATMDesign from './ATMDesign';
+import VendingMachineDesign from './VendingMachineDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -496,7 +497,9 @@ int main() {
                   ? '/cache-design'
                   : currentPage === 'atm-design'
                     ? '/atm-design'
-                    : `/${currentPage}`;
+                    : currentPage === 'vending-machine-design'
+                      ? '/vending-machine-design'
+                      : `/${currentPage}`;
 
     const pageTitle = currentPage === 'main'
       ? 'Home Page'
@@ -518,9 +521,11 @@ int main() {
                       ? 'Cache Design'
                       : currentPage === 'atm-design'
                         ? 'ATM Design'
-                        : currentPage === 'clown'
-                          ? 'CLOWNS PAGE'
-                          : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+                        : currentPage === 'vending-machine-design'
+                          ? 'Vending Machine Design'
+                          : currentPage === 'clown'
+                            ? 'CLOWNS PAGE'
+                            : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -732,7 +737,7 @@ int main() {
           theme={theme}
           onBackClick={handleBackToMain}
           onOpenDesign={(designId) => handleNavigate(
-            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' ? designId : 'system-designs'
+            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' ? designId : 'system-designs'
           )}
           onAddToCart={updateCart}
         />
@@ -769,6 +774,18 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <ATMDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'vending-machine-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <VendingMachineDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
         />
