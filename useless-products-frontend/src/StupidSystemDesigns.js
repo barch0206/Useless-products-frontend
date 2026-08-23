@@ -28,8 +28,8 @@ const designIdeas = [
         price: 1099,
     },
     {
-        id: 'parking-garage',
-        title: 'Parking Garage Design',
+        id: 'parking-garagw',
+        title: 'Parking Lot Design',
         price: 1099,
     },
     {
