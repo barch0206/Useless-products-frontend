@@ -396,9 +396,9 @@ function ParkingGarageDesign({ theme, onBackClick }) {
                 <section className="system-designs-header-section">
                     <div className="system-designs-header">
                         <div className="system-designs-header-copy">
-                            <h1>Parking Garage Design</h1>
+                            <h1>Parking Lot Design</h1>
                             <p className="system-designs-subtitle">
-                                A multi-level parking lot with categorized vehicles, flexible allocation, ticketing, and checkout billing. Then the SUVs arrive.
+                                A multi-level parking lot with categorized vehicles, flexible allocation, ticketing, and checkout billing. ...then the SUVs arrive.
                             </p>
                         </div>
                         <button className="back-btn" onClick={onBackClick}>Back to Designs</button>
@@ -447,7 +447,7 @@ function ParkingGarageDesign({ theme, onBackClick }) {
                         </div>
                     </div>
 
-                    <div className="system-designs-footer-note">WELCOME TO PREDATORY PARKING CO. PLEASE ENJOY YOUR STAY.</div>
+                    <div className="system-designs-footer-note">Do you have any stupider ideas for this? Let me know!!</div>
                     <button className="back-btn" onClick={onBackClick}>Back to Designs</button>
                 </section>
             </main>
