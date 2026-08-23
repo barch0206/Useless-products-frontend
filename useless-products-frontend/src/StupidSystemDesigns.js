@@ -23,6 +23,11 @@ const designIdeas = [
         price: 1199,
     },
     {
+        id: 'slot-bookings-design',
+        title: 'Slot Bookings Design',
+        price: 1099,
+    },
+    {
         id: 'parking-garage',
         title: 'Parking Garage Design',
         price: 1099,

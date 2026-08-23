@@ -18,7 +18,7 @@ beforeEach(() => {
 
 import App from './App';
 
-test('shows the Stupid System Designs section and lets the title open the elevator, cache, and ATM design pages', async () => {
+test('shows the Stupid System Designs section and lets the title open design pages', async () => {
   render(<App />);
 
   await userEvent.click(screen.getByRole('button', { name: /menu/i }));
@@ -35,6 +35,9 @@ test('shows the Stupid System Designs section and lets the title open the elevat
   const atmTitle = screen.getByRole('button', { name: /^atm design$/i });
   expect(atmTitle).toBeInTheDocument();
 
+  const slotBookingsTitle = screen.getByRole('button', { name: /^slot bookings design$/i });
+  expect(slotBookingsTitle).toBeInTheDocument();
+
   await userEvent.click(elevatorTitle);
   expect(screen.getByRole('heading', { name: /elevator design/i })).toBeInTheDocument();
 
@@ -46,4 +49,10 @@ test('shows the Stupid System Designs section and lets the title open the elevat
   await userEvent.click(screen.getAllByRole('button', { name: /back to designs/i })[0]);
   await userEvent.click(atmTitle);
   expect(screen.getByRole('heading', { name: /atm design/i })).toBeInTheDocument();
+
+  await userEvent.click(screen.getAllByRole('button', { name: /back to designs/i })[0]);
+  await userEvent.click(slotBookingsTitle);
+  expect(screen.getByRole('heading', { name: /slot bookings design/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /functional requirements/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /c\+\+ sample code/i })).toBeInTheDocument();
 });
