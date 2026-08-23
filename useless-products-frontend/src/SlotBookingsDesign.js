@@ -413,7 +413,7 @@ function SlotBookingsDesign({ theme, onBackClick }) {
                         <div className="system-designs-header-copy">
                             <h1>Slot Bookings Design</h1>
                             <p className="system-designs-subtitle">
-                                Slot bookings template - in inventory bookings like airports, movies, restaurants. It uses pessimistic locking - users can temporarily lock slots and must pay within window, else slot is freed.                            </p>
+                                Slot bookings template - in inventory bookings like airports, movies, restaurants. It uses optimistic locking - users can temporarily lock slots and must pay within window, else slot is freed.                            </p>
                         </div>
                         <button className="back-btn" onClick={onBackClick}>
                             Back to Designs
