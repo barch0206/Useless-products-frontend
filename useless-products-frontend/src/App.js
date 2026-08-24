@@ -19,6 +19,7 @@ import ATMDesign from './ATMDesign';
 import VendingMachineDesign from './VendingMachineDesign';
 import SlotBookingsDesign from './SlotBookingsDesign';
 import ParkingGarageDesign from './ParkingGarageDesign';
+import PasteBinDesign from './PasteBinDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -739,7 +740,7 @@ int main() {
           theme={theme}
           onBackClick={handleBackToMain}
           onOpenDesign={(designId) => handleNavigate(
-            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' ? designId : 'system-designs'
+            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' ? designId : 'system-designs'
           )}
           onAddToCart={updateCart}
         />
@@ -812,6 +813,18 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <ParkingGarageDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'paste-bin-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <PasteBinDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
         />

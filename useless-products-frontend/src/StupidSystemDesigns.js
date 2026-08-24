@@ -33,6 +33,11 @@ const designIdeas = [
         price: 1099,
     },
     {
+        id: 'paste-bin-design',
+        title: 'PasteBin',
+        price: 999,
+    },
+    {
         id: 'wifi-router',
         title: 'Wi-Fi Router Architecture',
         price: 799,
