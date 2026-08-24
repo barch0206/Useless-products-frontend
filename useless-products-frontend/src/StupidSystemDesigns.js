@@ -3,6 +3,11 @@ import './StupidSystemDesigns.css';
 
 const designIdeas = [
     {
+        id: 'paste-bin-design',
+        title: 'PasteBin',
+        price: 999,
+    },
+    {
         id: 'elevator-design',
         title: 'Elevator Design',
         price: 1299,
@@ -28,14 +33,9 @@ const designIdeas = [
         price: 1099,
     },
     {
-        id: 'parking-garagw',
+        id: 'parking-garage',
         title: 'Parking Lot Design',
         price: 1099,
-    },
-    {
-        id: 'paste-bin-design',
-        title: 'PasteBin',
-        price: 999,
     },
     {
         id: 'wifi-router',
