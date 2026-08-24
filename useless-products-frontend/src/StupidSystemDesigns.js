@@ -3,44 +3,44 @@ import './StupidSystemDesigns.css';
 
 const designIdeas = [
     {
+        id: 'rate-limiter-design',
+        title: 'Rate Limiter',
+        price: 1099,
+    },
+    {
         id: 'paste-bin-design',
         title: 'PasteBin',
         price: 999,
     },
     {
-        id: 'elevator-design',
-        title: 'Elevator Design',
-        price: 1299,
-    },
-    {
-        id: 'cache-design',
-        title: 'Cache Design',
-        price: 899,
-    },
-    {
-        id: 'atm-design',
-        title: 'ATM Design',
-        price: 1449,
-    },
-    {
-        id: 'vending-machine-design',
-        title: 'Vending Machine Design',
-        price: 1199,
-    },
-    {
         id: 'slot-bookings-design',
-        title: 'Slot Bookings Design',
+        title: 'Slot Bookings',
         price: 1099,
     },
     {
         id: 'parking-garage',
-        title: 'Parking Lot Design',
+        title: 'Parking Lot',
         price: 1099,
     },
     {
-        id: 'wifi-router',
-        title: 'Wi-Fi Router Architecture',
-        price: 799,
+        id: 'cache-design',
+        title: 'Cache',
+        price: 899,
+    },
+    {
+        id: 'atm-design',
+        title: 'ATM',
+        price: 1449,
+    },
+    {
+        id: 'vending-machine-design',
+        title: 'Vending Machine',
+        price: 1199,
+    },
+    {
+        id: 'elevator-design',
+        title: 'Elevator',
+        price: 1299,
     },
 ];
 
