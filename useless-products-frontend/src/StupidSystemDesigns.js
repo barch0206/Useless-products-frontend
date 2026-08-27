@@ -1,46 +1,53 @@
 import React, { useState } from 'react';
 import './StupidSystemDesigns.css';
 
+const getRandomPrice = () => Math.floor(Math.random() * 10) + 1;
+
 const designIdeas = [
+    {
+        id: 'splitwise-design',
+        title: 'Splitwise',
+        price: getRandomPrice(),
+    },
     {
         id: 'rate-limiter-design',
         title: 'Rate Limiter',
-        price: 1099,
+        price: getRandomPrice(),
     },
     {
         id: 'paste-bin-design',
         title: 'PasteBin',
-        price: 999,
+        price: getRandomPrice(),
     },
     {
         id: 'slot-bookings-design',
         title: 'Slot Bookings',
-        price: 1099,
+        price: getRandomPrice(),
     },
     {
         id: 'parking-garage',
         title: 'Parking Lot',
-        price: 1099,
+        price: getRandomPrice(),
     },
     {
         id: 'cache-design',
         title: 'Cache',
-        price: 899,
+        price: getRandomPrice(),
     },
     {
         id: 'atm-design',
         title: 'ATM',
-        price: 1449,
+        price: getRandomPrice(),
     },
     {
         id: 'vending-machine-design',
         title: 'Vending Machine',
-        price: 1199,
+        price: getRandomPrice(),
     },
     {
         id: 'elevator-design',
         title: 'Elevator',
-        price: 1299,
+        price: getRandomPrice(),
     },
 ];
 
