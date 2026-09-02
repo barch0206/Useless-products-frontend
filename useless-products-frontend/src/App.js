@@ -74,7 +74,7 @@ function Header({ theme, currentPage, searchQuery, setSearchQuery, onSearch, tog
       <header className="header">
         <div className="header-brand">
           <div className="logo"><span><s> Practically</s></span> <span className="highlight"> Stupidly</span> Designed Products</div>
-          <p className="brand-subtitle">A personally curated list of intentionally stupid products.</p>
+          <p className="brand-subtitle">A personally curated list of intentionally stupid inventions.</p>
         </div>
 
         <form className="search-container" onSubmit={onSearch}>
