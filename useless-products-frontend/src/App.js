@@ -22,6 +22,7 @@ import ParkingGarageDesign from './ParkingGarageDesign';
 import PasteBinDesign from './PasteBinDesign';
 import RateLimiterDesign from './RateLimiterDesign';
 import SplitwiseDesign from './SplitwiseDesign';
+import FileSystemDesign from './FileSystemDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -742,7 +743,7 @@ int main() {
           theme={theme}
           onBackClick={handleBackToMain}
           onOpenDesign={(designId) => handleNavigate(
-            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' ? designId : 'system-designs'
+            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' ? designId : 'system-designs'
           )}
           onAddToCart={updateCart}
         />
@@ -851,6 +852,18 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <SplitwiseDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'file-system-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <FileSystemDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
         />

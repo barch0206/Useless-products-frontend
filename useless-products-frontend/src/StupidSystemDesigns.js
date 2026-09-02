@@ -10,6 +10,11 @@ const designIdeas = [
         price: getRandomPrice(),
     },
     {
+        id: 'file-system-design',
+        title: 'File System',
+        price: getRandomPrice(),
+    },
+    {
         id: 'rate-limiter-design',
         title: 'Rate Limiter',
         price: getRandomPrice(),
