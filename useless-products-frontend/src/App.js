@@ -23,6 +23,8 @@ import PasteBinDesign from './PasteBinDesign';
 import RateLimiterDesign from './RateLimiterDesign';
 import SplitwiseDesign from './SplitwiseDesign';
 import FileSystemDesign from './FileSystemDesign';
+import HashSetDesign from './HashSetDesign';
+import ElasticSearchDesign from './ElasticSearchDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -529,9 +531,13 @@ int main() {
                         ? 'ATM Design'
                         : currentPage === 'vending-machine-design'
                           ? 'Vending Machine Design'
-                          : currentPage === 'clown'
-                            ? 'CLOWNS PAGE'
-                            : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+                          : currentPage === 'hashset-design'
+                            ? 'HashSet Design'
+                            : currentPage === 'elasticsearch-design'
+                              ? 'Elasticsearch Design'
+                              : currentPage === 'clown'
+                                ? 'CLOWNS PAGE'
+                                : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -743,7 +749,7 @@ int main() {
           theme={theme}
           onBackClick={handleBackToMain}
           onOpenDesign={(designId) => handleNavigate(
-            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' ? designId : 'system-designs'
+            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' ? designId : 'system-designs'
           )}
           onAddToCart={updateCart}
         />
@@ -864,6 +870,30 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <FileSystemDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'hashset-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <HashSetDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'elasticsearch-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <ElasticSearchDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
         />

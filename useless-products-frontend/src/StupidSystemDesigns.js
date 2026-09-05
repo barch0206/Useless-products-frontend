@@ -54,6 +54,16 @@ const designIdeas = [
         title: 'Elevator',
         price: getRandomPrice(),
     },
+    {
+        id: 'hashset-design',
+        title: 'HashSet',
+        price: getRandomPrice(),
+    },
+    {
+        id: 'elasticsearch-design',
+        title: 'Elasticsearch',
+        price: getRandomPrice(),
+    },
 ];
 
 const formatPrice = (value) => {
@@ -100,7 +110,7 @@ function StupidSystemDesigns({ theme, onBackClick, onOpenDesign, onAddToCart }) 
                             <h1>Stupid System Designs</h1>
                             <p className="system-designs-subtitle">
                                 <i>For the software architects who want to see how NOT to design systems. </i><br></br>
-                                (I was sweet enough to add some decently good logic before the crappy logic, so...you're welcome!)
+                                Its just some low level design bro, what could go wrong? <br></br>
                             </p>
                         </div>
                         <button className="back-btn" onClick={onBackClick}>
