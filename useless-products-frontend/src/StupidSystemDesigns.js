@@ -64,6 +64,11 @@ const designIdeas = [
         title: 'Elasticsearch',
         price: getRandomPrice(),
     },
+    {
+        id: 'amazon-locker-design',
+        title: 'Amazon Locker',
+        price: getRandomPrice(),
+    },
 ];
 
 const formatPrice = (value) => {

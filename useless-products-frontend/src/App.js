@@ -25,6 +25,7 @@ import SplitwiseDesign from './SplitwiseDesign';
 import FileSystemDesign from './FileSystemDesign';
 import HashSetDesign from './HashSetDesign';
 import ElasticSearchDesign from './ElasticSearchDesign';
+import AmazonLockerDesign from './AmazonLockerDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -507,7 +508,9 @@ int main() {
                     ? '/atm-design'
                     : currentPage === 'vending-machine-design'
                       ? '/vending-machine-design'
-                      : `/${currentPage}`;
+                      : currentPage === 'amazon-locker-design'
+                        ? '/amazon-locker-design'
+                        : `/${currentPage}`;
 
     const pageTitle = currentPage === 'main'
       ? 'Home Page'
@@ -535,9 +538,11 @@ int main() {
                             ? 'HashSet Design'
                             : currentPage === 'elasticsearch-design'
                               ? 'Elasticsearch Design'
-                              : currentPage === 'clown'
-                                ? 'CLOWNS PAGE'
-                                : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+                              : currentPage === 'amazon-locker-design'
+                                ? 'Amazon Locker Design'
+                                : currentPage === 'clown'
+                                  ? 'CLOWNS PAGE'
+                                  : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -749,7 +754,7 @@ int main() {
           theme={theme}
           onBackClick={handleBackToMain}
           onOpenDesign={(designId) => handleNavigate(
-            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' ? designId : 'system-designs'
+            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' || designId === 'amazon-locker-design' ? designId : 'system-designs'
           )}
           onAddToCart={updateCart}
         />
@@ -894,6 +899,18 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <ElasticSearchDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'amazon-locker-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <AmazonLockerDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
         />
