@@ -69,6 +69,11 @@ const designIdeas = [
         title: 'Amazon Locker',
         price: getRandomPrice(),
     },
+    {
+        id: 'event-scheduler-design',
+        title: 'Event Scheduler',
+        price: getRandomPrice(),
+    },
 ];
 
 const formatPrice = (value) => {
