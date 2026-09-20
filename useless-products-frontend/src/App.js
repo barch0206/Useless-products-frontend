@@ -27,6 +27,7 @@ import HashSetDesign from './HashSetDesign';
 import ElasticSearchDesign from './ElasticSearchDesign';
 import AmazonLockerDesign from './AmazonLockerDesign';
 import EventSchedulerDesign from './EventSchedulerDesign';
+import UberDesign from './UberDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -60,14 +61,14 @@ const formatPrice = (value) => {
 
 const MENU_ITEMS = [
   { page: 'main', label: 'Home Page' },
-  { page: 'system-designs', label: 'Stupid System Designs' },
-  { page: 'services', label: 'Stupid Services' },
-  { page: 'all', label: 'Stupid Products' },
-  { page: 'jokes', label: 'Stupid Programmer Jokes' },
-  { page: 'incompetence', label: 'Stupidly Incompetent' },
+  { page: 'system-designs', label: 'System Designs' },
+  { page: 'services', label: 'Services' },
+  { page: 'all', label: 'Products' },
+  { page: 'jokes', label: 'Jokes' },
+  { page: 'incompetence', label: 'Incompetence' },
   { page: 'search', label: 'Search Page' },
   { page: 'corporate', label: 'Corporate Life Hacks' },
-  { page: 'clown', label: 'CLOWNS: A Threat to Society' },
+  { page: 'clown', label: 'CLOWNS' },
   { page: 'about', label: 'About Us' },
   { page: 'cart', label: 'Shopping Cart' },
 ];
@@ -513,22 +514,24 @@ int main() {
                         ? '/amazon-locker-design'
                         : currentPage === 'event-scheduler-design'
                           ? '/event-scheduler-design'
-                          : `/${currentPage}`;
+                          : currentPage === 'uber-design'
+                            ? '/uber-design'
+                            : `/${currentPage}`;
 
     const pageTitle = currentPage === 'main'
       ? 'Home Page'
       : currentPage === 'search'
         ? 'Search Page'
         : currentPage === 'jokes'
-          ? 'Programmer Jokes'
+          ? 'Bad Jokes'
           : currentPage === 'corporate'
-            ? 'Corporate Life Hacks'
+            ? 'Life'
             : currentPage === 'incompetence'
-              ? 'Glorious Incompetence'
+              ? 'Incompetence'
               : currentPage === 'services'
-                ? 'Stupid Services'
+                ? 'Services'
                 : currentPage === 'system-designs'
-                  ? 'Stupid System Designs'
+                  ? 'System Designs'
                   : currentPage === 'elevator-design'
                     ? 'Elevator Design'
                     : currentPage === 'cache-design'
@@ -545,9 +548,11 @@ int main() {
                                 ? 'Amazon Locker Design'
                                 : currentPage === 'event-scheduler-design'
                                   ? 'Event Scheduler Design'
-                                  : currentPage === 'clown'
-                                    ? 'CLOWNS PAGE'
-                                    : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+                                  : currentPage === 'uber-design'
+                                    ? 'Uber Design'
+                                    : currentPage === 'clown'
+                                      ? 'CLOWNS PAGE'
+                                      : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -759,7 +764,7 @@ int main() {
           theme={theme}
           onBackClick={handleBackToMain}
           onOpenDesign={(designId) => handleNavigate(
-            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' || designId === 'amazon-locker-design' || designId === 'event-scheduler-design' ? designId : 'system-designs'
+            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' || designId === 'amazon-locker-design' || designId === 'event-scheduler-design' || designId === 'uber-design' ? designId : 'system-designs'
           )}
           onAddToCart={updateCart}
         />
@@ -928,6 +933,18 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <EventSchedulerDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'uber-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <UberDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
         />

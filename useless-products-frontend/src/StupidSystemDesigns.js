@@ -74,6 +74,11 @@ const designIdeas = [
         title: 'Event Scheduler',
         price: getRandomPrice(),
     },
+    {
+        id: 'uber-design',
+        title: 'Uber',
+        price: getRandomPrice(),
+    },
 ];
 
 const formatPrice = (value) => {
