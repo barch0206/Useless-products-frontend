@@ -79,6 +79,11 @@ const designIdeas = [
         title: 'Uber',
         price: getRandomPrice(),
     },
+    {
+        id: 'games-design',
+        title: 'Games',
+        price: getRandomPrice(),
+    },
 ];
 
 const formatPrice = (value) => {

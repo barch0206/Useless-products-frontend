@@ -28,6 +28,7 @@ import ElasticSearchDesign from './ElasticSearchDesign';
 import AmazonLockerDesign from './AmazonLockerDesign';
 import EventSchedulerDesign from './EventSchedulerDesign';
 import UberDesign from './UberDesign';
+import GamesDesign from './GamesDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -516,7 +517,9 @@ int main() {
                           ? '/event-scheduler-design'
                           : currentPage === 'uber-design'
                             ? '/uber-design'
-                            : `/${currentPage}`;
+                            : currentPage === 'games-design'
+                              ? '/games-design'
+                              : `/${currentPage}`;
 
     const pageTitle = currentPage === 'main'
       ? 'Home Page'
@@ -550,9 +553,11 @@ int main() {
                                   ? 'Event Scheduler Design'
                                   : currentPage === 'uber-design'
                                     ? 'Uber Design'
-                                    : currentPage === 'clown'
-                                      ? 'CLOWNS PAGE'
-                                      : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+                                    : currentPage === 'games-design'
+                                      ? 'Games Low Level Design'
+                                      : currentPage === 'clown'
+                                        ? 'CLOWNS PAGE'
+                                        : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -764,7 +769,7 @@ int main() {
           theme={theme}
           onBackClick={handleBackToMain}
           onOpenDesign={(designId) => handleNavigate(
-            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' || designId === 'amazon-locker-design' || designId === 'event-scheduler-design' || designId === 'uber-design' ? designId : 'system-designs'
+            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' || designId === 'amazon-locker-design' || designId === 'event-scheduler-design' || designId === 'uber-design' || designId === 'games-design' ? designId : 'system-designs'
           )}
           onAddToCart={updateCart}
         />
@@ -945,6 +950,18 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <UberDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'games-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <GamesDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
         />
