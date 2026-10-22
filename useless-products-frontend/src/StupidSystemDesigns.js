@@ -104,6 +104,16 @@ const designIdeas = [
         title: 'Friend Recommender',
         price: getRandomPrice(),
     },
+    {
+        id: 'maze-solver-design',
+        title: 'Maze Solver & Route Planner',
+        price: getRandomPrice(),
+    },
+    {
+        id: 'task-scheduler-design',
+        title: 'Task Scheduler',
+        price: getRandomPrice(),
+    },
 ];
 
 const formatPrice = (value) => {
