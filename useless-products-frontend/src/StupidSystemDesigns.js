@@ -84,6 +84,26 @@ const designIdeas = [
         title: 'Games',
         price: getRandomPrice(),
     },
+    {
+        id: 'battleship-design',
+        title: 'Battleship',
+        price: getRandomPrice(),
+    },
+    {
+        id: 'inventory-packing-design',
+        title: 'Inventory Packing',
+        price: getRandomPrice(),
+    },
+    {
+        id: 'spell-checker-design',
+        title: 'Spell Checker',
+        price: getRandomPrice(),
+    },
+    {
+        id: 'friend-recommender-design',
+        title: 'Friend Recommender',
+        price: getRandomPrice(),
+    },
 ];
 
 const formatPrice = (value) => {

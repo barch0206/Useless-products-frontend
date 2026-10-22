@@ -29,6 +29,10 @@ import AmazonLockerDesign from './AmazonLockerDesign';
 import EventSchedulerDesign from './EventSchedulerDesign';
 import UberDesign from './UberDesign';
 import GamesDesign from './GamesDesign';
+import BattleshipDesign from './BattleshipDesign';
+import InventoryPackingDesign from './InventoryPackingDesign';
+import SpellCheckerDesign from './SpellCheckerDesign';
+import FriendRecommenderDesign from './FriendRecommenderDesign';
 import Clown from './Clown';
 import ReactGA from "react-ga4";
 
@@ -519,6 +523,14 @@ int main() {
                             ? '/uber-design'
                             : currentPage === 'games-design'
                               ? '/games-design'
+                              : currentPage === 'battleship-design'
+                                ? '/battleship-design'
+                                : currentPage === 'inventory-packing-design'
+                                  ? '/inventory-packing-design'
+                                  : currentPage === 'spell-checker-design'
+                                    ? '/spell-checker-design'
+                                    : currentPage === 'friend-recommender-design'
+                                      ? '/friend-recommender-design'
                               : `/${currentPage}`;
 
     const pageTitle = currentPage === 'main'
@@ -555,6 +567,14 @@ int main() {
                                     ? 'Uber Design'
                                     : currentPage === 'games-design'
                                       ? 'Games Low Level Design'
+                                      : currentPage === 'battleship-design'
+                                        ? 'Battleship Low Level Design'
+                                        : currentPage === 'inventory-packing-design'
+                                          ? 'Inventory Packing Low Level Design'
+                                          : currentPage === 'spell-checker-design'
+                                            ? 'Spell Checker Low Level Design'
+                                            : currentPage === 'friend-recommender-design'
+                                              ? 'Friend Recommender Low Level Design'
                                       : currentPage === 'clown'
                                         ? 'CLOWNS PAGE'
                                         : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
@@ -769,7 +789,7 @@ int main() {
           theme={theme}
           onBackClick={handleBackToMain}
           onOpenDesign={(designId) => handleNavigate(
-            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' || designId === 'amazon-locker-design' || designId === 'event-scheduler-design' || designId === 'uber-design' || designId === 'games-design' ? designId : 'system-designs'
+            designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' || designId === 'amazon-locker-design' || designId === 'event-scheduler-design' || designId === 'uber-design' || designId === 'games-design' || designId === 'battleship-design' || designId === 'inventory-packing-design' || designId === 'spell-checker-design' || designId === 'friend-recommender-design' ? designId : 'system-designs'
           )}
           onAddToCart={updateCart}
         />
@@ -962,6 +982,54 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <GamesDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'battleship-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <BattleshipDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'inventory-packing-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <InventoryPackingDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'spell-checker-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <SpellCheckerDesign
+          theme={theme}
+          onBackClick={() => handleNavigate('system-designs')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'friend-recommender-design') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <FriendRecommenderDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
         />
