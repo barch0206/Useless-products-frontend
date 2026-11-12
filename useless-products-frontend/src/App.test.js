@@ -76,3 +76,19 @@ test('opens the Stupid Algorithms complexity cheat sheet from navigation', async
   await userEvent.click(screen.getAllByRole('button', { name: /back to algorithms/i })[0]);
   expect(screen.getByRole('heading', { name: /stupid algorithms/i })).toBeInTheDocument();
 });
+
+test('opens Kadane’s sum and product variations from Stupid Algorithms', async () => {
+  render(<App />);
+
+  await userEvent.click(screen.getByRole('button', { name: /menu/i }));
+  await userEvent.click(screen.getByRole('button', { name: /stupid algorithms/i }));
+  await userEvent.click(screen.getByRole('button', { name: /kadane's algorithm/i }));
+
+  expect(screen.getByRole('heading', { name: /kadane's algorithm/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /maximum subarray sum/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /maximum subarray product/i })).toBeInTheDocument();
+  expect(screen.getByText(/minEndingHere/)).toBeInTheDocument();
+
+  await userEvent.click(screen.getAllByRole('button', { name: /back to algorithms/i })[0]);
+  expect(screen.getByRole('heading', { name: /stupid algorithms/i })).toBeInTheDocument();
+});

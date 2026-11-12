@@ -15,6 +15,7 @@ import StupidServices from './StupidServices';
 import StupidSystemDesigns from './StupidSystemDesigns';
 import StupidAlgorithms from './StupidAlgorithms';
 import ComplexityCheatSheet from './ComplexityCheatSheet';
+import KadaneAlgorithm from './KadaneAlgorithm';
 import ElevatorDesign from './ElevatorDesign';
 import CacheDesign from './CacheDesign';
 import ATMDesign from './ATMDesign';
@@ -560,6 +561,8 @@ int main() {
                     ? 'Stupid Algorithms'
                     : currentPage === 'complexity-cheat-sheet'
                       ? 'Time & Space Complexity Cheat Sheet'
+                      : currentPage === 'kadane-algorithm'
+                        ? "Kadane's Algorithm"
                   : currentPage === 'elevator-design'
                     ? 'Elevator Design'
                     : currentPage === 'cache-design'
@@ -821,7 +824,19 @@ int main() {
         <StupidAlgorithms
           theme={theme}
           onBackClick={handleBackToMain}
-          onOpenAlgorithm={() => handleNavigate('complexity-cheat-sheet')}
+          onOpenAlgorithm={(algorithmId) => handleNavigate(algorithmId)}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'kadane-algorithm') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <KadaneAlgorithm
+          theme={theme}
+          onBackClick={() => handleNavigate('stupid-algorithms')}
         />
       </div>
     );
