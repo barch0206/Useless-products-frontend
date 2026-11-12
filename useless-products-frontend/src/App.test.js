@@ -56,3 +56,23 @@ test('shows the Stupid System Designs section and lets the title open design pag
   expect(screen.getByRole('heading', { name: /functional requirements/i })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: /c\+\+ sample code/i })).toBeInTheDocument();
 });
+
+test('opens the Stupid Algorithms complexity cheat sheet from navigation', async () => {
+  render(<App />);
+
+  await userEvent.click(screen.getByRole('button', { name: /menu/i }));
+  await userEvent.click(screen.getByRole('button', { name: /stupid algorithms/i }));
+
+  expect(screen.getByRole('heading', { name: /stupid algorithms/i })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /time & space complexity/i }));
+
+  expect(screen.getByRole('heading', { name: /time & space complexity cheat sheet/i })).toBeInTheDocument();
+  expect(screen.getByRole('columnheader', { name: /constraint/i })).toBeInTheDocument();
+  expect(screen.getAllByRole('cell', { name: 'O(2^(n/2))' })).toHaveLength(2);
+  expect(screen.getByRole('columnheader', { name: /think of/i })).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: /Floyd-Warshall, all triples/i })).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: /Binary lifting/i })).toBeInTheDocument();
+
+  await userEvent.click(screen.getAllByRole('button', { name: /back to algorithms/i })[0]);
+  expect(screen.getByRole('heading', { name: /stupid algorithms/i })).toBeInTheDocument();
+});

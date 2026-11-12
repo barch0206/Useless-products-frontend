@@ -1,0 +1,49 @@
+.complexity-table-wrap {
+    overflow-x: auto;
+}
+
+.complexity-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--text, #f5f7ff);
+    line-height: 1.6;
+}
+
+.complexity-table th,
+.complexity-table td {
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    text-align: left;
+    vertical-align: top;
+}
+
+.complexity-table th {
+    color: var(--text, #f5f7ff);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.complexity-table td {
+    color: var(--text-muted, #c0c0c0);
+}
+
+.complexity-table td:first-child {
+    white-space: nowrap;
+}
+
+.complexity-table code {
+    color: var(--text, #f5f7ff);
+    font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+}
+
+.complexity-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+@media (max-width: 640px) {
+    .complexity-table th,
+    .complexity-table td {
+        padding: 0.6rem;
+    }
+}

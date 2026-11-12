@@ -13,6 +13,8 @@ import CorporateLifeHacks from './CorporateLifeHacks';
 import GloriousIncompetence from './GloriousIncompetence';
 import StupidServices from './StupidServices';
 import StupidSystemDesigns from './StupidSystemDesigns';
+import StupidAlgorithms from './StupidAlgorithms';
+import ComplexityCheatSheet from './ComplexityCheatSheet';
 import ElevatorDesign from './ElevatorDesign';
 import CacheDesign from './CacheDesign';
 import ATMDesign from './ATMDesign';
@@ -69,6 +71,7 @@ const formatPrice = (value) => {
 const MENU_ITEMS = [
   { page: 'main', label: 'Home Page' },
   { page: 'system-designs', label: 'System Designs' },
+  { page: 'stupid-algorithms', label: 'Stupid Algorithms' },
   { page: 'services', label: 'Services' },
   { page: 'all', label: 'Products' },
   { page: 'jokes', label: 'Jokes' },
@@ -553,6 +556,10 @@ int main() {
                 ? 'Services'
                 : currentPage === 'system-designs'
                   ? 'System Designs'
+                  : currentPage === 'stupid-algorithms'
+                    ? 'Stupid Algorithms'
+                    : currentPage === 'complexity-cheat-sheet'
+                      ? 'Time & Space Complexity Cheat Sheet'
                   : currentPage === 'elevator-design'
                     ? 'Elevator Design'
                     : currentPage === 'cache-design'
@@ -802,6 +809,31 @@ int main() {
             designId === 'elevator-design' || designId === 'cache-design' || designId === 'atm-design' || designId === 'vending-machine-design' || designId === 'slot-bookings-design' || designId === 'parking-garage' || designId === 'paste-bin-design' || designId === 'rate-limiter-design' || designId === 'splitwise-design' || designId === 'file-system-design' || designId === 'hashset-design' || designId === 'elasticsearch-design' || designId === 'amazon-locker-design' || designId === 'event-scheduler-design' || designId === 'uber-design' || designId === 'games-design' || designId === 'battleship-design' || designId === 'inventory-packing-design' || designId === 'spell-checker-design' || designId === 'friend-recommender-design' || designId === 'maze-solver-design' || designId === 'task-scheduler-design' ? designId : 'system-designs'
           )}
           onAddToCart={updateCart}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'stupid-algorithms') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <StupidAlgorithms
+          theme={theme}
+          onBackClick={handleBackToMain}
+          onOpenAlgorithm={() => handleNavigate('complexity-cheat-sheet')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'complexity-cheat-sheet') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <ComplexityCheatSheet
+          theme={theme}
+          onBackClick={() => handleNavigate('stupid-algorithms')}
         />
       </div>
     );
