@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
 import './Checkout.css';
 
-function Checkout({ theme, onBackClick, onPlaceOrder }) {
+const formatPrice = (value) => {
+    return Number(value).toLocaleString('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0,
+    });
+};
+
+function Checkout({ theme, onBackClick, onPlaceOrder, subtotal, deliveryDetails }) {
     const [tosAgreed, setTosAgreed] = useState(false);
     const [showTosModal, setShowTosModal] = useState(false);
     const [showCantUnchecked, setShowCantUnchecked] = useState(false);
@@ -47,6 +55,18 @@ function Checkout({ theme, onBackClick, onPlaceOrder }) {
 
                 <section className="checkout-content">
                     <div className="tos-container">
+                        <div className="checkout-order-summary">
+                            <h2>Order Summary</h2>
+                            <p><span>Subtotal</span><span>{formatPrice(subtotal)}</span></p>
+                            <p>
+                                <span>Map delivery ({deliveryDetails?.ticks || 0} ticks)</span>
+                                <span>{formatPrice(deliveryDetails?.fee || 0)}</span>
+                            </p>
+                            <p className="checkout-order-total">
+                                <span>Total</span>
+                                <strong>{formatPrice(subtotal + (deliveryDetails?.fee || 0))}</strong>
+                            </p>
+                        </div>
                         <div className="tos-card">
                             <div className="tos-checkbox-wrapper">
                                 <div className="giant-checkbox-container">

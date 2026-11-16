@@ -1,0 +1,253 @@
+.delivery-map-header-section {
+    margin-top: 16px;
+    margin-bottom: 32px;
+}
+
+.delivery-map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 32px;
+    border: 2px solid rgba(0, 191, 255, 0.35);
+    border-radius: 24px;
+    background: var(--panel);
+}
+
+.delivery-map-header h1 {
+    margin: 0 0 8px;
+    font-size: 2.2rem;
+}
+
+.light .delivery-map-header h1 {
+    color: #1a1a1a;
+}
+
+.delivery-map-subtitle {
+    margin: 0;
+    color: var(--muted);
+}
+
+.delivery-map-content {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.delivery-map-card {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--panel);
+}
+
+.delivery-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 18px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.delivery-map-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.delivery-map-legend i {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    font-style: normal;
+}
+
+.legend-road {
+    border-radius: 5px;
+    background: #39434e;
+}
+
+.light .legend-road {
+    background: #b6c1cb;
+}
+
+.legend-store-search {
+    border-radius: 5px;
+    background: #7658b4;
+}
+
+.legend-dropoff-search {
+    border-radius: 5px;
+    background: #b47725;
+}
+
+.legend-matched-path {
+    border-radius: 5px;
+    background: #e6c84f;
+}
+
+.legend-park {
+    border-radius: 5px;
+    background: #2f704a;
+}
+
+.delivery-map-scroll {
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.delivery-map-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--map-columns), 24px);
+    gap: 2px;
+    width: max-content;
+    padding: 6px;
+    border-radius: 14px;
+    background: #202a35;
+}
+
+.light .delivery-map-grid {
+    background: #dce3e9;
+}
+
+.delivery-map-road,
+.delivery-map-building {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    aspect-ratio: 1;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.delivery-map-road {
+    background: #39434e;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.light .delivery-map-road {
+    background: #b6c1cb;
+}
+
+.delivery-map-road:hover {
+    background: #506174;
+    transform: scale(1.06);
+}
+
+.delivery-map-road.has-store {
+    background: #215b59;
+}
+
+.delivery-map-road.visited-store {
+    background: #7658b4;
+    animation: bfsVisit 0.3s ease-out;
+}
+
+.delivery-map-road.visited-destination {
+    background: #b47725;
+    animation: bfsVisit 0.3s ease-out;
+}
+
+.delivery-map-road.selected,
+.delivery-map-road.selected:hover {
+    border-color: #00bfff;
+    background: #08799b;
+}
+
+.delivery-map-road.matched-path,
+.delivery-map-road.matched-path:hover {
+    z-index: 1;
+    border-color: #f7e28b;
+    background: #e6c84f;
+    color: #17212b;
+    box-shadow: 0 0 10px rgba(230, 200, 79, 0.75);
+}
+
+.delivery-map-road.selected.matched-path {
+    border-color: #00bfff;
+}
+
+.delivery-map-building {
+    background: #263345;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    font-size: 0.8rem;
+}
+
+.delivery-map-park {
+    background: #2f704a;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.light .delivery-map-building {
+    background: #a7b3bf;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.delivery-map-selection {
+    min-height: 28px;
+    margin-top: 18px;
+    color: var(--muted);
+}
+
+.delivery-map-progress {
+    min-height: 24px;
+    margin-top: 12px;
+    color: #00bfff;
+    font-weight: 600;
+}
+
+.delivery-map-selection strong {
+    color: var(--text);
+}
+
+.delivery-map-error {
+    margin: 12px 0 0;
+    color: #ff6b6b;
+    font-weight: 600;
+}
+
+.delivery-map-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+@keyframes bfsVisit {
+    from {
+        filter: brightness(1.8);
+        transform: scale(1.18);
+    }
+
+    to {
+        filter: brightness(1);
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 768px) {
+    .delivery-map-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+    }
+
+    .delivery-map-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .delivery-map-header .back-btn {
+        width: 100%;
+    }
+
+    .delivery-map-card {
+        padding: 16px;
+    }
+
+    .delivery-map-actions,
+    .delivery-map-actions .refresh-btn {
+        width: 100%;
+    }
+}

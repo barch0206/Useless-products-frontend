@@ -25,7 +25,7 @@ const saveCartObject = (cart) => {
     window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
 };
 
-function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick }) {
+function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick, deliveryDetails }) {
     const [cartItems, setCartItems] = useState([]);
 
     useEffect(() => {
@@ -51,9 +51,11 @@ function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick }) 
         }
     };
 
-    const totalPrice = cartItems.reduce((sum, item) => {
+    const subtotal = cartItems.reduce((sum, item) => {
         return sum + Number(item.price || 0) * Number(item.quantity || 0);
     }, 0);
+    const deliveryFee = deliveryDetails?.fee || 0;
+    const totalPrice = subtotal + deliveryFee;
 
     return (
         <div className={`app ${theme}`}>
@@ -121,12 +123,18 @@ function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick }) 
                                 <h3>Order Summary</h3>
                                 <p>
                                     <span>Subtotal</span>
-                                    <span>{formatPrice(totalPrice)}</span>
+                                    <span>{formatPrice(subtotal)}</span>
                                 </p>
                                 <p>
                                     <span>Shipping</span>
                                     <span>{formatPrice(0)}</span>
                                 </p>
+                                {deliveryDetails && (
+                                    <p>
+                                        <span>Map delivery ({deliveryDetails.ticks} ticks)</span>
+                                        <span>{formatPrice(deliveryFee)}</span>
+                                    </p>
+                                )}
                                 <p className="total">
                                     <span>Total</span>
                                     <span>{formatPrice(totalPrice)}</span>

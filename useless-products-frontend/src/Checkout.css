@@ -47,6 +47,34 @@
     gap: 32px;
 }
 
+.checkout-order-summary {
+    padding: 24px 32px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--panel);
+}
+
+.checkout-order-summary h2 {
+    margin: 0 0 16px;
+    font-size: 1.25rem;
+}
+
+.checkout-order-summary p {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 10px;
+    color: var(--muted);
+}
+
+.checkout-order-summary .checkout-order-total {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    color: #00bfff;
+    font-weight: 700;
+}
+
 .tos-card {
     padding: 48px;
     border: 2px solid rgba(0, 191, 255, 0.3);

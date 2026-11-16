@@ -1,0 +1,237 @@
+import React, { useEffect, useRef, useState } from 'react';
+import './PaymentMethod.css';
+
+const WHITEBOARD_WIDTH = 800;
+const WHITEBOARD_HEIGHT = 300;
+
+const configureCanvasContext = (canvas) => {
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = WHITEBOARD_WIDTH * scale;
+    canvas.height = WHITEBOARD_HEIGHT * scale;
+
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+
+    context.setTransform(
+        canvas.width / WHITEBOARD_WIDTH,
+        0,
+        0,
+        canvas.height / WHITEBOARD_HEIGHT,
+        0,
+        0
+    );
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.lineWidth = 4;
+    context.strokeStyle = '#17212b';
+    return context;
+};
+
+function PaymentMethod({ theme, onBackClick, onConfirm }) {
+    const canvasRef = useRef(null);
+    const isDrawingRef = useRef(false);
+    const [selectedMethod, setSelectedMethod] = useState(null);
+    const [hasDrawing, setHasDrawing] = useState(false);
+    const [drawingError, setDrawingError] = useState('');
+    const supportsPointerEvents = typeof window !== 'undefined' && 'PointerEvent' in window;
+
+    useEffect(() => {
+        if (selectedMethod !== 'cat') return;
+
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+
+        const context = configureCanvasContext(canvas);
+        if (!context) {
+            setDrawingError('This browser does not support the drawing board.');
+            return;
+        }
+
+        setDrawingError('');
+    }, [selectedMethod]);
+
+    const getCanvasPoint = (event) => {
+        const canvas = canvasRef.current;
+        const bounds = canvas.getBoundingClientRect();
+        const nativeEvent = event.nativeEvent || event;
+        const touch = nativeEvent.changedTouches?.[0] || nativeEvent.touches?.[0];
+        const clientX = touch ? touch.clientX : nativeEvent.clientX;
+        const clientY = touch ? touch.clientY : nativeEvent.clientY;
+        const width = bounds.width || WHITEBOARD_WIDTH;
+        const height = bounds.height || WHITEBOARD_HEIGHT;
+        return {
+            x: Math.max(0, Math.min(
+                WHITEBOARD_WIDTH,
+                ((clientX - bounds.left) / width) * WHITEBOARD_WIDTH
+            )),
+            y: Math.max(0, Math.min(
+                WHITEBOARD_HEIGHT,
+                ((clientY - bounds.top) / height) * WHITEBOARD_HEIGHT
+            )),
+        };
+    };
+
+    const startDrawing = (event) => {
+        if (selectedMethod !== 'cat') return;
+        const canvas = canvasRef.current;
+        const context = canvas?.getContext('2d');
+        if (!canvas || !context) {
+            setDrawingError('The drawing board is unavailable. Try another browser.');
+            return;
+        }
+
+        event.preventDefault();
+        isDrawingRef.current = true;
+        if (Number.isInteger(event.pointerId)) {
+            canvas.setPointerCapture?.(event.pointerId);
+        }
+        const { x, y } = getCanvasPoint(event);
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x + 0.1, y + 0.1);
+        context.stroke();
+        setHasDrawing(true);
+        setDrawingError('');
+    };
+
+    const continueDrawing = (event) => {
+        if (!isDrawingRef.current) return;
+        const context = canvasRef.current?.getContext('2d');
+        if (!context) return;
+        event.preventDefault();
+        const { x, y } = getCanvasPoint(event);
+        context.lineTo(x, y);
+        context.stroke();
+        setHasDrawing(true);
+    };
+
+    const stopDrawing = (event) => {
+        isDrawingRef.current = false;
+        if (
+            Number.isInteger(event.pointerId) &&
+            canvasRef.current?.hasPointerCapture?.(event.pointerId)
+        ) {
+            canvasRef.current.releasePointerCapture(event.pointerId);
+        }
+    };
+
+    const clearDrawing = () => {
+        const canvas = canvasRef.current;
+        isDrawingRef.current = false;
+        if (canvas) {
+            const currentWidth = canvas.width;
+            canvas.width = currentWidth;
+            const context = configureCanvasContext(canvas);
+            if (!context) {
+                setDrawingError('This browser does not support the drawing board.');
+                setHasDrawing(false);
+                return;
+            }
+            context.beginPath();
+        }
+        setHasDrawing(false);
+        setDrawingError('');
+    };
+
+    return (
+        <div className={`app ${theme}`}>
+            <main>
+                <section className="payment-header-section">
+                    <div className="payment-header">
+                        <div>
+                            <h1>Select payment method</h1>
+                            <p className="payment-subtitle">Choose how you would like to pay for your questionable purchase.</p>
+                        </div>
+                        <button className="back-btn" onClick={onBackClick}>Back to Checkout</button>
+                    </div>
+                </section>
+
+                <section className="payment-content">
+                    <div className="payment-options">
+                        <button
+                            type="button"
+                            className={`payment-option${selectedMethod === 'card' ? ' selected' : ''}`}
+                            aria-pressed={selectedMethod === 'card'}
+                            onClick={() => {
+                                clearDrawing();
+                                setSelectedMethod('card');
+                            }}
+                        >
+                            <strong>💳 Credit Card</strong>
+                            <span>Unfortunately, we don't accept those.</span>
+                        </button>
+                        <button
+                            type="button"
+                            className={`payment-option${selectedMethod === 'cat' ? ' selected' : ''}`}
+                            aria-pressed={selectedMethod === 'cat'}
+                            onClick={() => {
+                                setSelectedMethod('cat');
+                                setDrawingError('');
+                            }}
+                        >
+                            <strong>🐈 Draw a Cat</strong>
+                            <span>Accepted forms of currency: cats</span>
+                        </button>
+                    </div>
+
+                    {selectedMethod === 'card' && (
+                        <div className="payment-notice" role="status">
+                            Unfortunately, we don't accept those.
+                        </div>
+                    )}
+
+                    {selectedMethod === 'cat' && (
+                        <div className="cat-payment-card">
+                            <div className="cat-payment-heading">
+                                <div>
+                                    <h2>Draw your cat</h2>
+                                    <p>Accepted forms of currency: cats</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="back-btn clear-drawing-btn"
+                                    disabled={!hasDrawing}
+                                    onClick={clearDrawing}
+                                >
+                                    Clear drawing
+                                </button>
+                            </div>
+                            <div className="cat-whiteboard-frame">
+                                <canvas
+                                    ref={canvasRef}
+                                    className="cat-whiteboard"
+                                    aria-label="Whiteboard for drawing a cat"
+                                    onPointerDown={startDrawing}
+                                    onPointerMove={continueDrawing}
+                                    onPointerUp={stopDrawing}
+                                    onPointerCancel={stopDrawing}
+                                    onLostPointerCapture={stopDrawing}
+                                    onTouchStart={!supportsPointerEvents ? startDrawing : undefined}
+                                    onTouchMove={!supportsPointerEvents ? continueDrawing : undefined}
+                                    onTouchEnd={!supportsPointerEvents ? stopDrawing : undefined}
+                                    onTouchCancel={!supportsPointerEvents ? stopDrawing : undefined}
+                                />
+                            </div>
+                            <p className="whiteboard-hint">Draw with your mouse, finger, or stylus.</p>
+                            {drawingError && <p className="payment-error" role="alert">{drawingError}</p>}
+                            <button
+                                type="button"
+                                className="refresh-btn confirm-cat-payment"
+                                disabled={!hasDrawing || Boolean(drawingError)}
+                                onClick={() => onConfirm('🐈 Draw a Cat')}
+                            >
+                                Submit cat payment
+                            </button>
+                        </div>
+                    )}
+                </section>
+            </main>
+
+            <footer className="footer">
+                <p>© 2026 StupidDesigns.com. All rights reserved. Not that anyone actually wants them.</p>
+            </footer>
+        </div>
+    );
+}
+
+export default PaymentMethod;

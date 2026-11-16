@@ -3,9 +3,10 @@ import './App.css';
 import Search from './Search';
 import AboutUs from './AboutUs';
 import ShoppingCart from './ShoppingCart';
+import DeliveryLocation from './DeliveryLocation';
 import AllProducts from './AllProducts';
 import Checkout from './Checkout';
-import ShippingOptions from './ShippingOptions';
+import PaymentMethod from './PaymentMethod';
 import OrderConfirmation from './OrderConfirmation';
 import Disclaimer from './Disclaimer';
 import Jokes from './Jokes';
@@ -44,6 +45,8 @@ import ReactGA from "react-ga4";
 ReactGA.initialize("G-TSE430Z7X7");
 
 const CART_STORAGE_KEY = 'uselessProductsCart';
+const DELIVERY_DETAILS_KEY = 'useless-products-delivery-details';
+const DELIVERY_COST_PER_TICK = 1;
 
 const loadSessionCart = () => {
   if (typeof window === 'undefined') return {};
@@ -57,6 +60,25 @@ const loadSessionCart = () => {
 const saveSessionCart = (cart) => {
   if (typeof window === 'undefined') return;
   window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+};
+
+const loadDeliveryDetails = () => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const details = JSON.parse(window.sessionStorage.getItem(DELIVERY_DETAILS_KEY) || 'null');
+    if (
+      !details ||
+      !Number.isInteger(details.ticks) ||
+      !Number.isFinite(details.fee) ||
+      !Number.isInteger(details.location?.row) ||
+      !Number.isInteger(details.location?.column)
+    ) {
+      return null;
+    }
+    return details;
+  } catch {
+    return null;
+  }
 };
 
 const getAbsurdPrice = () => Math.floor(Math.random() * 1000001);
@@ -194,6 +216,7 @@ function App() {
     const cart = loadSessionCart();
     return Object.values(cart).reduce((total, item) => total + Number(item.quantity || 0), 0);
   });
+  const [deliveryDetails, setDeliveryDetails] = useState(loadDeliveryDetails);
 
   const getRandomExhibit = () => DATA[Math.floor(Math.random() * DATA.length)];
   const initialExhibit = getRandomExhibit();
@@ -215,6 +238,10 @@ function App() {
   const syncCartQuantity = () => {
     const cart = loadSessionCart();
     setCartQuantity(Object.values(cart).reduce((total, item) => total + Number(item.quantity || 0), 0));
+    if (Object.keys(cart).length === 0) {
+      setDeliveryDetails(null);
+      window.sessionStorage.removeItem(DELIVERY_DETAILS_KEY);
+    }
   };
 
   const updateCart = (product, quantity) => {
@@ -268,34 +295,44 @@ function App() {
     setMenuOpen(false);
   };
   const handlePlaceOrderClick = () => {
+    setCurrentPage('delivery-location');
+    setMenuOpen(false);
+  };
+
+  const handleDeliveryLocationProceed = (location, ticks) => {
+    const details = { location, ticks, fee: ticks * DELIVERY_COST_PER_TICK };
+    setDeliveryDetails(details);
+    window.sessionStorage.setItem(DELIVERY_DETAILS_KEY, JSON.stringify(details));
     setCurrentPage('checkout');
     setMenuOpen(false);
   };
 
-  const handleProceedToShipping = () => {
-    setCurrentPage('shipping');
+  const handleProceedToPayment = () => {
+    setCurrentPage('payment');
     setMenuOpen(false);
   };
 
-  const [selectedPartner, setSelectedPartner] = useState(null);
   const [orderDetails, setOrderDetails] = useState(null);
 
-  const handleShippingSelected = (partner) => {
+  const handlePaymentConfirmed = (paymentMethod) => {
     const cartItems = Object.values(loadSessionCart());
     const placedAt = new Date();
     const orderNumber = `NAN-${placedAt.getFullYear()}${(placedAt.getMonth() + 1).toString().padStart(2, '0')}${placedAt.getDate().toString().padStart(2, '0')}-${placedAt.getHours().toString().padStart(2, '0')}${placedAt.getMinutes().toString().padStart(2, '0')}-${Math.floor(Math.random() * 900 + 100)}`;
-    const totalPrice = cartItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
+    const totalPrice = cartItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0) +
+      (deliveryDetails?.fee || 0);
 
     setOrderDetails({
       orderNumber,
-      shippingMethod: partner,
+      paymentMethod,
       placedAt: placedAt.toISOString(),
       items: cartItems,
       totalPrice,
+      deliveryDetails,
     });
-    setSelectedPartner(partner);
     saveSessionCart({});
     syncCartQuantity();
+    setDeliveryDetails(null);
+    window.sessionStorage.removeItem(DELIVERY_DETAILS_KEY);
     setCurrentPage('order-confirmation');
     setMenuOpen(false);
   };
@@ -1136,32 +1173,52 @@ int main() {
           onBackClick={handleBackToMain}
           onCartUpdated={syncCartQuantity}
           onPlaceOrderClick={handlePlaceOrderClick}
+          deliveryDetails={deliveryDetails}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'delivery-location') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <DeliveryLocation
+          theme={theme}
+          onBackClick={() => handleNavigate('cart')}
+          onProceed={handleDeliveryLocationProceed}
         />
       </div>
     );
   }
 
   if (currentPage === 'checkout') {
+    const subtotal = Object.values(loadSessionCart()).reduce(
+      (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
+      0
+    );
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
         <Checkout
           theme={theme}
           onBackClick={() => handleNavigate('cart')}
-          onPlaceOrder={handleProceedToShipping}
+          onPlaceOrder={handleProceedToPayment}
+          subtotal={subtotal}
+          deliveryDetails={deliveryDetails}
         />
       </div>
     );
   }
 
-  if (currentPage === 'shipping') {
+  if (currentPage === 'payment') {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
-        <ShippingOptions
+        <PaymentMethod
           theme={theme}
           onBackClick={() => handleNavigate('checkout')}
-          onConfirm={handleShippingSelected}
+          onConfirm={handlePaymentConfirmed}
         />
       </div>
     );

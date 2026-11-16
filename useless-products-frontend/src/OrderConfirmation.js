@@ -30,21 +30,25 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
         );
     }
 
-    const { orderNumber, shippingMethod, placedAt, items, totalPrice } = orderDetails;
+    const { orderNumber, paymentMethod, placedAt, items, totalPrice, deliveryDetails } = orderDetails;
     const formattedDate = new Date(placedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
     const downloadInvoice = () => {
         const lines = [
             `Order Invoice - ${orderNumber}`,
             `Placed At: ${formattedDate}`,
-            `Shipping Method: ${shippingMethod}`,
+            `Payment Method: ${paymentMethod}`,
+            ...(deliveryDetails
+                ? [`Drop-off: Row ${deliveryDetails.location.row + 1}, column ${deliveryDetails.location.column + 1}`]
+                : []),
             '',
             'Items:',
             ...items.map((item) => `- ${item.name} x${item.quantity} @ ${formatPrice(item.price)} = ${formatPrice(Number(item.price) * Number(item.quantity))}`),
             '',
+            ...(deliveryDetails ? [`Map delivery (${deliveryDetails.ticks} ticks): ${formatPrice(deliveryDetails.fee)}`] : []),
             `Total: ${formatPrice(totalPrice)}`,
             '',
-            'Disclaimer: This is a parody website — no real orders are shipped.',
+            'Disclaimer: This is a parody website — no real payment or delivery will occur.',
         ];
         const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -85,8 +89,13 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
                                 Order placed: <strong>{formattedDate}</strong>
                             </p>
                             <p className="chosen-partner">
-                                Shipping method: <strong>{shippingMethod}</strong>
+                                Payment method: <strong>{paymentMethod}</strong>
                             </p>
+                            {deliveryDetails && (
+                                <p className="chosen-partner">
+                                    Drop-off: <strong>Row {deliveryDetails.location.row + 1}, column {deliveryDetails.location.column + 1}</strong>
+                                </p>
+                            )}
                         </div>
 
                         <div className="items-summary">
@@ -107,6 +116,12 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
                                     </div>
                                 ))}
                             </div>
+                            {deliveryDetails && (
+                                <div className="order-total">
+                                    <span>Map delivery ({deliveryDetails.ticks} ticks)</span>
+                                    <strong>{formatPrice(deliveryDetails.fee)}</strong>
+                                </div>
+                            )}
                             <div className="order-total">
                                 <span>Total</span>
                                 <strong>{formatPrice(totalPrice)}</strong>
@@ -115,10 +130,10 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
 
                         <div className="order-message">
                             <p>
-                                Your items have been shipped via <strong>{shippingMethod || 'Carrier Pigeon Express'}</strong>. Because our products are completely useless, they exist in a state of quantum superposition. They have both arrived at your house and never existed in the first place. Please check your porch, but do not look directly at it, or the wave function will collapse.
+                                Your order has been paid for with <strong>{paymentMethod}</strong>. Because our products are completely useless, they exist in a state of quantum superposition. They have both arrived at your house and never existed in the first place. Please check your porch, but do not look directly at it, or the wave function will collapse.
                             </p>
                             <p className="parody-reminder" style={{ marginTop: 12, fontWeight: 700, color: '#ffcc00' }}>
-                                Note: This is a parody website — no real shipping will occur.
+                                Note: This is a parody website — no real payment or delivery will occur.
                             </p>
                         </div>
 
