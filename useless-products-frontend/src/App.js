@@ -47,10 +47,17 @@ const CART_STORAGE_KEY = 'uselessProductsCart';
 const DELIVERY_DETAILS_KEY = 'useless-products-delivery-details';
 const DELIVERY_COST_PER_TICK = 1;
 
-const loadSessionCart = () => {
+const loadCart = () => {
   if (typeof window === 'undefined') return {};
   try {
-    const cart = JSON.parse(window.sessionStorage.getItem(CART_STORAGE_KEY) || '{}');
+    const storedCart = window.localStorage.getItem(CART_STORAGE_KEY);
+    const legacySessionCart = storedCart === null
+      ? window.sessionStorage.getItem(CART_STORAGE_KEY)
+      : null;
+    const cart = JSON.parse(storedCart ?? legacySessionCart ?? '{}');
+    if (storedCart === null && legacySessionCart !== null) {
+      window.localStorage.setItem(CART_STORAGE_KEY, legacySessionCart);
+    }
     let hasInvalidPrices = false;
     Object.entries(cart).forEach(([id, item]) => {
       const price = Number(item?.price);
@@ -60,7 +67,7 @@ const loadSessionCart = () => {
       }
     });
     if (hasInvalidPrices) {
-      window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     }
     return cart;
   } catch {
@@ -68,9 +75,9 @@ const loadSessionCart = () => {
   }
 };
 
-const saveSessionCart = (cart) => {
+const saveCart = (cart) => {
   if (typeof window === 'undefined') return;
-  window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
 };
 
 const loadDeliveryDetails = () => {
@@ -221,7 +228,7 @@ function App() {
   const [quantityById, setQuantityById] = useState({});
   const [cartMessage, setCartMessage] = useState('');
   const [cartQuantity, setCartQuantity] = useState(() => {
-    const cart = loadSessionCart();
+    const cart = loadCart();
     return Object.values(cart).reduce((total, item) => total + Number(item.quantity || 0), 0);
   });
   const [deliveryDetails, setDeliveryDetails] = useState(loadDeliveryDetails);
@@ -238,13 +245,13 @@ function App() {
   const productsSectionRef = useRef(null);
 
   const productPriceFor = (productId) => {
-    const cart = loadSessionCart();
+    const cart = loadCart();
     const existing = cart[String(productId)];
     return existing?.price ?? getAbsurdPrice();
   };
 
   const syncCartQuantity = () => {
-    const cart = loadSessionCart();
+    const cart = loadCart();
     setCartQuantity(Object.values(cart).reduce((total, item) => total + Number(item.quantity || 0), 0));
     if (Object.keys(cart).length === 0) {
       setDeliveryDetails(null);
@@ -256,7 +263,7 @@ function App() {
     if (!product || quantity < 1) return;
 
     const id = String(product.id);
-    const cart = loadSessionCart();
+    const cart = loadCart();
     const existing = cart[id] || {};
     const existingPrice = Number(existing.price);
     const unitPrice = Number.isFinite(existingPrice) && existingPrice >= 1 && existingPrice < 10
@@ -273,7 +280,7 @@ function App() {
       quantity: (existing.quantity || 0) + quantityToAdd,
     };
 
-    saveSessionCart(cart);
+    saveCart(cart);
     syncCartQuantity();
     setQuantityById((prev) => ({ ...prev, [id]: 1 }));
     setCartMessage(`Added ${quantityToAdd} × ${product.name} at ${formatPrice(unitPrice)} each.`);
@@ -322,7 +329,7 @@ function App() {
   const [orderDetails, setOrderDetails] = useState(null);
 
   const handlePaymentConfirmed = (paymentMethod, catPaymentImage) => {
-    const cartItems = Object.values(loadSessionCart());
+    const cartItems = Object.values(loadCart());
     const placedAt = new Date();
     const orderNumber = `ORD-${placedAt.getFullYear()}${(placedAt.getMonth() + 1).toString().padStart(2, '0')}${placedAt.getDate().toString().padStart(2, '0')}-${Math.floor(Math.random() * 900000 + 100000)}`;
     const totalPrice = cartItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0) +
@@ -337,7 +344,7 @@ function App() {
       totalPrice,
       deliveryDetails,
     });
-    saveSessionCart({});
+    saveCart({});
     syncCartQuantity();
     setDeliveryDetails(null);
     window.sessionStorage.removeItem(DELIVERY_DETAILS_KEY);
@@ -346,7 +353,7 @@ function App() {
   };
 
   const handleBackFromOrderConfirmation = () => {
-    saveSessionCart({});
+    saveCart({});
     syncCartQuantity();
     setCurrentPage('main');
     setMenuOpen(false);
@@ -1185,7 +1192,7 @@ int main() {
   }
 
   if (currentPage === 'checkout') {
-    const subtotal = Object.values(loadSessionCart()).reduce(
+    const subtotal = Object.values(loadCart()).reduce(
       (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
       0
     );

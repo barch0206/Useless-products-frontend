@@ -260,8 +260,7 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                     {selectedMethod === 'clown' && (
                         <div className="clown-payment-card">
                             <div>
-                                <h2>Bonk the clown</h2>
-                                <p>Press the red nose to play the clown car horn.</p>
+                                <h2>Bonk the clown's nose!</h2>
                             </div>
                             <div className="clown-payment-art">
                                 <img src="/clown.jpg" alt="Clown with a large red nose" />

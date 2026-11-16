@@ -28,7 +28,7 @@ const formatPrice = (value) => {
 const loadCart = () => {
     if (typeof window === 'undefined') return {};
     try {
-        return JSON.parse(window.sessionStorage.getItem(CART_STORAGE_KEY) || '{}');
+        return JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) || '{}');
     } catch {
         return {};
     }
@@ -36,7 +36,7 @@ const loadCart = () => {
 
 const saveCart = (cart) => {
     if (typeof window === 'undefined') return;
-    window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
 };
 
 function Search({ theme, searchQuery, onBackClick, onCartUpdated }) {
