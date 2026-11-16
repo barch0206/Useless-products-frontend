@@ -92,3 +92,21 @@ test('opens Kadane’s sum and product variations from Stupid Algorithms', async
   await userEvent.click(screen.getAllByRole('button', { name: /back to algorithms/i })[0]);
   expect(screen.getByRole('heading', { name: /stupid algorithms/i })).toBeInTheDocument();
 });
+
+test('opens the Rabin–Karp and sliding window writeups from Stupid Algorithms', async () => {
+  render(<App />);
+
+  await userEvent.click(screen.getByRole('button', { name: /menu/i }));
+  await userEvent.click(screen.getByRole('button', { name: /stupid algorithms/i }));
+
+  await userEvent.click(screen.getByRole('button', { name: /rabin–karp algorithm/i }));
+  expect(screen.getByRole('heading', { name: /rabin–karp algorithm/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /^complexity$/i })).toBeInTheDocument();
+  expect(screen.getByText(/verify the characters whenever the hashes match/i)).toBeInTheDocument();
+
+  await userEvent.click(screen.getAllByRole('button', { name: /back to algorithms/i })[0]);
+  await userEvent.click(screen.getByRole('button', { name: /^sliding window$/i }));
+  expect(screen.getByRole('heading', { name: /^sliding window$/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /longest substring without repeating characters/i })).toBeInTheDocument();
+  expect(screen.getByText(/fixed-size sliding window with a rolling hash/i)).toBeInTheDocument();
+});

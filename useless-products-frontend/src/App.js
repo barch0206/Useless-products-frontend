@@ -17,6 +17,8 @@ import StupidSystemDesigns from './StupidSystemDesigns';
 import StupidAlgorithms from './StupidAlgorithms';
 import ComplexityCheatSheet from './ComplexityCheatSheet';
 import KadaneAlgorithm from './KadaneAlgorithm';
+import RabinKarpAlgorithm from './RabinKarpAlgorithm';
+import SlidingWindowAlgorithm from './SlidingWindowAlgorithm';
 import ElevatorDesign from './ElevatorDesign';
 import CacheDesign from './CacheDesign';
 import ATMDesign from './ATMDesign';
@@ -112,7 +114,7 @@ const formatPrice = (value) => {
 const MENU_ITEMS = [
   { page: 'main', label: 'Home Page' },
   { page: 'system-designs', label: 'System Designs' },
-  { page: 'stupid-algorithms', label: 'Stupid Algorithms' },
+  { page: 'stupid-algorithms', label: 'Algorithms' },
   { page: 'services', label: 'Services' },
   { page: 'all', label: 'Products' },
   { page: 'jokes', label: 'Jokes' },
@@ -591,7 +593,7 @@ int main() {
                                         ? '/maze-solver-design'
                                         : currentPage === 'task-scheduler-design'
                                           ? '/task-scheduler-design'
-                              : `/${currentPage}`;
+                                          : `/${currentPage}`;
 
     const pageTitle = currentPage === 'main'
       ? 'Home Page'
@@ -613,39 +615,43 @@ int main() {
                       ? 'Time & Space Complexity Cheat Sheet'
                       : currentPage === 'kadane-algorithm'
                         ? "Kadane's Algorithm"
-                  : currentPage === 'elevator-design'
-                    ? 'Elevator Design'
-                    : currentPage === 'cache-design'
-                      ? 'Cache Design'
-                      : currentPage === 'atm-design'
-                        ? 'ATM Design'
-                        : currentPage === 'vending-machine-design'
-                          ? 'Vending Machine Design'
-                          : currentPage === 'hashset-design'
-                            ? 'HashSet Design'
-                            : currentPage === 'elasticsearch-design'
-                              ? 'Elasticsearch Design'
-                              : currentPage === 'amazon-locker-design'
-                                ? 'Amazon Locker Design'
-                                : currentPage === 'event-scheduler-design'
-                                  ? 'Event Scheduler Design'
-                                  : currentPage === 'uber-design'
-                                    ? 'Uber Design'
-                                    : currentPage === 'games-design'
-                                      ? 'Games Low Level Design'
-                                      : currentPage === 'battleship-design'
-                                        ? 'Battleship Low Level Design'
-                                        : currentPage === 'inventory-packing-design'
-                                          ? 'Inventory Packing Low Level Design'
-                                          : currentPage === 'spell-checker-design'
-                                            ? 'Spell Checker Low Level Design'
-                                            : currentPage === 'friend-recommender-design'
-                                              ? 'Friend Recommender Low Level Design'
-                                              : currentPage === 'maze-solver-design'
-                                                ? 'Maze Solver & Route Planner LLD'
-                                                : currentPage === 'task-scheduler-design'
-                                                  ? 'Task Scheduler LLD'
-                                      : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+                        : currentPage === 'rabin-karp-algorithm'
+                          ? 'Rabin–Karp Algorithm'
+                          : currentPage === 'sliding-window-algorithm'
+                            ? 'Sliding Window'
+                            : currentPage === 'elevator-design'
+                              ? 'Elevator Design'
+                              : currentPage === 'cache-design'
+                                ? 'Cache Design'
+                                : currentPage === 'atm-design'
+                                  ? 'ATM Design'
+                                  : currentPage === 'vending-machine-design'
+                                    ? 'Vending Machine Design'
+                                    : currentPage === 'hashset-design'
+                                      ? 'HashSet Design'
+                                      : currentPage === 'elasticsearch-design'
+                                        ? 'Elasticsearch Design'
+                                        : currentPage === 'amazon-locker-design'
+                                          ? 'Amazon Locker Design'
+                                          : currentPage === 'event-scheduler-design'
+                                            ? 'Event Scheduler Design'
+                                            : currentPage === 'uber-design'
+                                              ? 'Uber Design'
+                                              : currentPage === 'games-design'
+                                                ? 'Games Low Level Design'
+                                                : currentPage === 'battleship-design'
+                                                  ? 'Battleship Low Level Design'
+                                                  : currentPage === 'inventory-packing-design'
+                                                    ? 'Inventory Packing Low Level Design'
+                                                    : currentPage === 'spell-checker-design'
+                                                      ? 'Spell Checker Low Level Design'
+                                                      : currentPage === 'friend-recommender-design'
+                                                        ? 'Friend Recommender Low Level Design'
+                                                        : currentPage === 'maze-solver-design'
+                                                          ? 'Maze Solver & Route Planner LLD'
+                                                          : currentPage === 'task-scheduler-design'
+                                                            ? 'Task Scheduler LLD'
+                                                            : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -892,6 +898,30 @@ int main() {
       <div className={`app ${theme}`}>
         {pageHeader}
         <ComplexityCheatSheet
+          theme={theme}
+          onBackClick={() => handleNavigate('stupid-algorithms')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'rabin-karp-algorithm') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <RabinKarpAlgorithm
+          theme={theme}
+          onBackClick={() => handleNavigate('stupid-algorithms')}
+        />
+      </div>
+    );
+  }
+
+  if (currentPage === 'sliding-window-algorithm') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <SlidingWindowAlgorithm
           theme={theme}
           onBackClick={() => handleNavigate('stupid-algorithms')}
         />

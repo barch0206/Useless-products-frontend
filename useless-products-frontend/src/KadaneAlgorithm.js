@@ -86,10 +86,6 @@ function KadaneAlgorithm({ theme, onBackClick }) {
                         </div>
                     </div>
 
-                    <div className="system-designs-footer-note">
-                        Linear time, constant space, and one negative number away from a plot twist.
-                    </div>
-
                     <button className="back-btn" onClick={onBackClick}>Back to Algorithms</button>
                 </section>
             </main>

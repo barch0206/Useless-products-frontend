@@ -13,6 +13,16 @@ function StupidAlgorithms({ theme, onBackClick, onOpenAlgorithm }) {
             title: "Kadane's Algorithm",
             description: 'Find the maximum-sum contiguous subarray in one pass, then try the maximum-product variation without getting flipped by a negative number.',
         },
+        {
+            id: 'rabin-karp-algorithm',
+            title: 'Rabin–Karp Algorithm',
+            description: 'Search for a pattern using a rolling hash, checking characters only when the hash matches.',
+        },
+        {
+            id: 'sliding-window-algorithm',
+            title: 'Sliding Window',
+            description: 'Track a moving range of items while expanding or shrinking it to maintain a condition.',
+        },
     ];
 
     return (
@@ -23,7 +33,7 @@ function StupidAlgorithms({ theme, onBackClick, onOpenAlgorithm }) {
                         <div>
                             <h1>Stupid Algorithms</h1>
                             <p className="system-designs-subtitle">
-                                Algorithms, complexity estimates, and other ways to make Big O feel personal.
+                                Algorithms & complexity estimates
                             </p>
                         </div>
                         <button className="back-btn" onClick={onBackClick}>Back to Home</button>
