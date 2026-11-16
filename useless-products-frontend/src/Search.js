@@ -39,7 +39,7 @@ const saveCart = (cart) => {
     window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
 };
 
-function Search({ theme, toggleTheme, searchQuery, onBackClick, onCartUpdated }) {
+function Search({ theme, searchQuery, onBackClick, onCartUpdated }) {
     // 1. State Management
     const [searchResults, setSearchResults] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -156,30 +156,15 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick, onCartUpdated })
     };
 
 
-    /**
-         * Soothing Border Colors (Muted Palette)
-         * Dark Mode: Deep, desaturated jewel tones.
-         * Light Mode: Soft, pastel "glass" tones.
-         * No high-contrast oranges or jarring stand-outs.
-         */
     const shuffledBorderColors = useMemo(() => {
-        const soothingColors = theme === 'dark'
-            ? [
-                '#5c46c3', // Soft Indigo
-                '#2d64b8', // Dusty Blue
-                '#4e8e31', // Sage Green
-                '#4a7a8c', // Slate Teal
-                '#7d5ba6', // Muted Plum
-                '#3e5d8a'  // Deep Steel Blue
-            ]
-            : [
-                '#a579ff', // Pale Lavender
-                '#63b5ff', // Sky Glass
-                '#8be783', // Mint Leaf
-                '#8ecae6', // Soft Cyan
-                '#b8bedd', // Periwinkle Grey
-                '#98c1d9'  // Pastel Cerulean
-            ];
+        const soothingColors = [
+            '#5c46c3',
+            '#2d64b8',
+            '#4e8e31',
+            '#4a7a8c',
+            '#7d5ba6',
+            '#3e5d8a'
+        ];
 
         // Fisher-Yates Shuffle for randomizing the order of colors each render
         const shuffled = [...soothingColors];
@@ -188,7 +173,7 @@ function Search({ theme, toggleTheme, searchQuery, onBackClick, onCartUpdated })
             [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
         }
         return shuffled;
-    }, [theme]);
+    }, []);
 
     return (
         <div className={`app ${theme}`}>

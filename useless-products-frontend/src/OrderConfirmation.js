@@ -30,36 +30,13 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
         );
     }
 
-    const { orderNumber, paymentMethod, placedAt, items, totalPrice, deliveryDetails } = orderDetails;
+    const { orderNumber, paymentMethod, catPaymentImage, placedAt, items, totalPrice, deliveryDetails } = orderDetails;
     const formattedDate = new Date(placedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
-    const downloadInvoice = () => {
-        const lines = [
-            `Order Invoice - ${orderNumber}`,
-            `Placed At: ${formattedDate}`,
-            `Payment Method: ${paymentMethod}`,
-            ...(deliveryDetails
-                ? [`Drop-off: Row ${deliveryDetails.location.row + 1}, column ${deliveryDetails.location.column + 1}`]
-                : []),
-            '',
-            'Items:',
-            ...items.map((item) => `- ${item.name} x${item.quantity} @ ${formatPrice(item.price)} = ${formatPrice(Number(item.price) * Number(item.quantity))}`),
-            '',
-            ...(deliveryDetails ? [`Map delivery (${deliveryDetails.ticks} ticks): ${formatPrice(deliveryDetails.fee)}`] : []),
-            `Total: ${formatPrice(totalPrice)}`,
-            '',
-            'Disclaimer: This is a parody website — no real payment or delivery will occur.',
-        ];
-        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `invoice-${orderNumber}.txt`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-    };
+    const subtotal = items.reduce(
+        (sum, item) => sum + Number(item.price) * Number(item.quantity),
+        0
+    );
 
     return (
         <div className={`app ${theme}`}>
@@ -68,7 +45,6 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
                     <div className="confirmation-header">
                         <div>
                             <h1>Order Placed Successfully! (Probably)</h1>
-                            <p className="confirmation-subtitle">Your foolishness has been registered</p>
                         </div>
                         <button className="back-btn" onClick={onBackClick}>
                             Back to Shopping
@@ -96,6 +72,12 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
                                     Drop-off: <strong>Row {deliveryDetails.location.row + 1}, column {deliveryDetails.location.column + 1}</strong>
                                 </p>
                             )}
+                            {catPaymentImage && (
+                                <div className="cat-payment-receipt">
+                                    <p>Cat submitted as payment</p>
+                                    <img src={catPaymentImage} alt="Cat drawing submitted as payment" />
+                                </div>
+                            )}
                         </div>
 
                         <div className="items-summary">
@@ -109,16 +91,26 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
                                 </div>
                                 {items.map((item) => (
                                     <div key={item.id} className="items-row">
-                                        <span>{item.name}</span>
+                                        <div className="invoice-item">
+                                            {item.img && <img src={item.img} alt={item.name} />}
+                                            <div>
+                                                <strong>{item.name}</strong>
+                                                {item.desc && <p>{item.desc}</p>}
+                                            </div>
+                                        </div>
                                         <span>{item.quantity}</span>
                                         <span>{formatPrice(Number(item.price))}</span>
                                         <span>{formatPrice(Number(item.price) * Number(item.quantity))}</span>
                                     </div>
                                 ))}
                             </div>
+                            <div className="order-total">
+                                <span>Subtotal</span>
+                                <strong>{formatPrice(subtotal)}</strong>
+                            </div>
                             {deliveryDetails && (
                                 <div className="order-total">
-                                    <span>Map delivery ({deliveryDetails.ticks} ticks)</span>
+                                    <span>Freight cost</span>
                                     <strong>{formatPrice(deliveryDetails.fee)}</strong>
                                 </div>
                             )}
@@ -130,7 +122,7 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
 
                         <div className="order-message">
                             <p>
-                                Your order has been paid for with <strong>{paymentMethod}</strong>. Because our products are completely useless, they exist in a state of quantum superposition. They have both arrived at your house and never existed in the first place. Please check your porch, but do not look directly at it, or the wave function will collapse.
+                                Your order has been paid for with <strong>{paymentMethod}</strong>. Because our products are completely useless, they exist in a state of quantum superposition. They have both arrived at your house and never existed in the first place. 
                             </p>
                             <p className="parody-reminder" style={{ marginTop: 12, fontWeight: 700, color: '#ffcc00' }}>
                                 Note: This is a parody website — no real payment or delivery will occur.
@@ -138,8 +130,8 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
                         </div>
 
                         <div className="action-buttons">
-                            <button className="refresh-btn" onClick={downloadInvoice}>
-                                Download Invoice
+                            <button className="refresh-btn" onClick={() => window.print()}>
+                                Print / Save Invoice as PDF
                             </button>
                             <button className="refresh-btn continue-shopping-btn" onClick={onBackClick}>
                                 Continue Shopping

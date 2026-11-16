@@ -19,10 +19,6 @@
     font-size: 2.2rem;
 }
 
-.light .payment-header h1 {
-    color: #1a1a1a;
-}
-
 .payment-subtitle {
     margin: 0;
     color: var(--muted);
@@ -35,7 +31,7 @@
 
 .payment-options {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
 }
 
@@ -144,6 +140,70 @@
     cursor: not-allowed;
 }
 
+.clown-payment-card {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--panel);
+    text-align: center;
+}
+
+.clown-payment-card h2,
+.clown-payment-card p {
+    margin: 0;
+}
+
+.clown-payment-card > div:first-child p,
+.clown-bonk-count {
+    color: var(--muted);
+}
+
+.clown-payment-art {
+    position: relative;
+    width: min(100%, 420px);
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.clown-payment-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.clown-nose-button {
+    position: absolute;
+    top: 26%;
+    left: 44%;
+    width: 24%;
+    height: 32%;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.clown-nose-button:hover,
+.clown-nose-button:focus-visible {
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 18px rgba(255, 0, 0, 0.55);
+    outline: none;
+}
+
+.confirm-clown-payment {
+    width: 100%;
+}
+
+.confirm-clown-payment:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 @media (max-width: 768px) {
     .payment-header {
         flex-direction: column;
@@ -159,15 +219,15 @@
         width: 100%;
     }
 
-    .payment-options {
-        grid-template-columns: 1fr;
-    }
-
     .cat-payment-card {
         padding: 18px;
     }
 
     .cat-payment-heading {
         align-items: flex-start;
+    }
+
+    .clown-payment-card {
+        padding: 18px;
     }
 }

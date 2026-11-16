@@ -21,11 +21,6 @@
     box-shadow: 0 40px 120px rgba(0, 0, 0, 0.18), 0 0 30px rgba(0, 191, 255, 0.5);
 }
 
-.light .system-designs-header {
-    border-color: rgba(0, 123, 255, 0.2);
-    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.08), 0 0 20px rgba(0, 123, 255, 0.15);
-}
-
 .system-designs-header-copy {
     flex: 1;
 }
@@ -35,10 +30,6 @@
     font-size: 2.5rem;
     font-weight: 700;
     line-height: 1.2;
-}
-
-.light .system-designs-header h1 {
-    color: #1a1a1a;
 }
 
 .system-designs-subtitle {

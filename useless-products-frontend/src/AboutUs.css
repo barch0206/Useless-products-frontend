@@ -15,20 +15,11 @@
     box-shadow: 0 40px 120px rgba(0, 0, 0, 0.18), 0 0 30px rgba(0, 191, 255, 0.5);
 }
 
-.light .about-header {
-    border-color: rgba(0, 123, 255, 0.2);
-    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.08), 0 0 20px rgba(0, 123, 255, 0.15);
-}
-
 .about-header h1 {
     margin: 0;
     font-size: 2.5rem;
     font-weight: 700;
     line-height: 1.2;
-}
-
-.light .about-header h1 {
-    color: #1a1a1a;
 }
 
 .about-content {
@@ -106,27 +97,6 @@
     color: #0c1118;
     font-weight: 700;
     font-size: 0.9rem;
-}
-
-.light .mission-card h2,
-.light .contact-card h2 {
-    color: #5dade2;
-}
-
-.light .contact-link {
-    background: rgba(93, 173, 226, 0.08);
-    color: #5dade2;
-    border-color: rgba(93, 173, 226, 0.2);
-}
-
-.light .contact-link:hover {
-    background: rgba(93, 173, 226, 0.15);
-    border-color: rgba(93, 173, 226, 0.4);
-}
-
-.light .contact-icon {
-    background: #5dade2;
-    color: #fff;
 }
 
 @media (max-width: 768px) {

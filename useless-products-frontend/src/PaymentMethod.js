@@ -29,10 +29,13 @@ const configureCanvasContext = (canvas) => {
 
 function PaymentMethod({ theme, onBackClick, onConfirm }) {
     const canvasRef = useRef(null);
+    const clownAudioRef = useRef(null);
     const isDrawingRef = useRef(false);
     const [selectedMethod, setSelectedMethod] = useState(null);
     const [hasDrawing, setHasDrawing] = useState(false);
     const [drawingError, setDrawingError] = useState('');
+    const [clownBonkCount, setClownBonkCount] = useState(0);
+    const [clownAudioError, setClownAudioError] = useState('');
     const supportsPointerEvents = typeof window !== 'undefined' && 'PointerEvent' in window;
 
     useEffect(() => {
@@ -133,6 +136,20 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
         setDrawingError('');
     };
 
+    const handleClownBonk = () => {
+        const audio = clownAudioRef.current;
+        if (!audio) {
+            setClownAudioError('The clown horn audio is unavailable.');
+            return;
+        }
+
+        audio.currentTime = 0;
+        setClownAudioError('');
+        setClownBonkCount((count) => count + 1);
+        audio.play()
+            .catch(() => setClownAudioError('The clown horn could not be played. Check your browser audio settings.'));
+    };
+
     return (
         <div className={`app ${theme}`}>
             <main>
@@ -159,6 +176,21 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                         >
                             <strong>💳 Credit Card</strong>
                             <span>Unfortunately, we don't accept those.</span>
+                        </button>
+                        <button
+                            type="button"
+                            className={`payment-option${selectedMethod === 'clown' ? ' selected' : ''}`}
+                            aria-pressed={selectedMethod === 'clown'}
+                            onClick={() => {
+                                if (selectedMethod !== 'clown') {
+                                    setClownBonkCount(0);
+                                    setClownAudioError('');
+                                }
+                                setSelectedMethod('clown');
+                            }}
+                        >
+                            <strong>🤡 Bonk the Clown</strong>
+                            <span>Tap the red nose to pay in honks.</span>
                         </button>
                         <button
                             type="button"
@@ -218,9 +250,44 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                                 type="button"
                                 className="refresh-btn confirm-cat-payment"
                                 disabled={!hasDrawing || Boolean(drawingError)}
-                                onClick={() => onConfirm('🐈 Draw a Cat')}
+                                onClick={() => onConfirm('🐈 Draw a Cat', canvasRef.current?.toDataURL('image/png'))}
                             >
                                 Submit cat payment
+                            </button>
+                        </div>
+                    )}
+
+                    {selectedMethod === 'clown' && (
+                        <div className="clown-payment-card">
+                            <div>
+                                <h2>Bonk the clown</h2>
+                                <p>Press the red nose to play the clown car horn.</p>
+                            </div>
+                            <div className="clown-payment-art">
+                                <img src="/clown.jpg" alt="Clown with a large red nose" />
+                                <button
+                                    type="button"
+                                    className="clown-nose-button"
+                                    aria-label="Bonk the clown nose to honk"
+                                    onClick={handleClownBonk}
+                                />
+                            </div>
+                            <p className="clown-bonk-count" role="status">
+                                Bonks: {clownBonkCount}
+                            </p>
+                            {clownAudioError && <p className="payment-error" role="alert">{clownAudioError}</p>}
+                            <audio
+                                ref={clownAudioRef}
+                                src="/dragon-studio-clown-car-horn-487659.mp3"
+                                preload="auto"
+                            />
+                            <button
+                                type="button"
+                                className="refresh-btn confirm-clown-payment"
+                                disabled={clownBonkCount === 0}
+                                onClick={() => onConfirm('🤡 Bonk the Clown')}
+                            >
+                                Submit clown payment
                             </button>
                         </div>
                     )}

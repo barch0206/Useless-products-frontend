@@ -59,7 +59,7 @@ function Checkout({ theme, onBackClick, onPlaceOrder, subtotal, deliveryDetails 
                             <h2>Order Summary</h2>
                             <p><span>Subtotal</span><span>{formatPrice(subtotal)}</span></p>
                             <p>
-                                <span>Map delivery ({deliveryDetails?.ticks || 0} ticks)</span>
+                                <span>Freight cost</span>
                                 <span>{formatPrice(deliveryDetails?.fee || 0)}</span>
                             </p>
                             <p className="checkout-order-total">

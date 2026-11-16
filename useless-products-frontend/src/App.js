@@ -39,7 +39,6 @@ import SpellCheckerDesign from './SpellCheckerDesign';
 import FriendRecommenderDesign from './FriendRecommenderDesign';
 import MazeSolverDesign from './MazeSolverDesign';
 import TaskSchedulerDesign from './TaskSchedulerDesign';
-import Clown from './Clown';
 import ReactGA from "react-ga4";
 
 ReactGA.initialize("G-TSE430Z7X7");
@@ -51,7 +50,19 @@ const DELIVERY_COST_PER_TICK = 1;
 const loadSessionCart = () => {
   if (typeof window === 'undefined') return {};
   try {
-    return JSON.parse(window.sessionStorage.getItem(CART_STORAGE_KEY) || '{}');
+    const cart = JSON.parse(window.sessionStorage.getItem(CART_STORAGE_KEY) || '{}');
+    let hasInvalidPrices = false;
+    Object.entries(cart).forEach(([id, item]) => {
+      const price = Number(item?.price);
+      if (!Number.isFinite(price) || price < 1 || price >= 10) {
+        cart[id] = { ...item, price: getAbsurdPrice() };
+        hasInvalidPrices = true;
+      }
+    });
+    if (hasInvalidPrices) {
+      window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    }
+    return cart;
   } catch {
     return {};
   }
@@ -81,7 +92,7 @@ const loadDeliveryDetails = () => {
   }
 };
 
-const getAbsurdPrice = () => Math.floor(Math.random() * 1000001);
+const getAbsurdPrice = () => Math.floor(Math.random() * 9) + 1;
 
 const formatPrice = (value) => {
   return value.toLocaleString('en-US', {
@@ -101,12 +112,11 @@ const MENU_ITEMS = [
   { page: 'incompetence', label: 'Incompetence' },
   { page: 'search', label: 'Search Page' },
   { page: 'corporate', label: 'Corporate Life Hacks' },
-  { page: 'clown', label: 'CLOWNS' },
   { page: 'about', label: 'About Us' },
   { page: 'cart', label: 'Shopping Cart' },
 ];
 
-function Header({ theme, currentPage, searchQuery, setSearchQuery, onSearch, toggleTheme, menuOpen, toggleMenu, onNavigate, isServerReady, serverStatus, cartQuantity }) {
+function Header({ currentPage, searchQuery, setSearchQuery, onSearch, menuOpen, toggleMenu, onNavigate, isServerReady, serverStatus, cartQuantity }) {
   return (
     <>
       <header className="header">
@@ -152,9 +162,6 @@ function Header({ theme, currentPage, searchQuery, setSearchQuery, onSearch, tog
               <span />
             </span>
             <span className="menu-label">Menu</span>
-          </button>
-          <button className="theme-toggle" onClick={toggleTheme}>
-            {theme === 'dark' ? '🌙' : '☀️'}
           </button>
         </div>
       </header>
@@ -203,10 +210,11 @@ const DATA = [
 const CURRENT_PAGE_KEY = 'useless-products-current-page';
 
 function App() {
-  const [theme, setTheme] = useState('dark');
+  const theme = 'dark';
   const [currentPage, setCurrentPage] = useState(() => {
     if (typeof window === 'undefined') return 'main';
-    return window.sessionStorage.getItem(CURRENT_PAGE_KEY) || 'main';
+    const savedPage = window.sessionStorage.getItem(CURRENT_PAGE_KEY) || 'main';
+    return savedPage === 'clown' ? 'main' : savedPage;
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -250,7 +258,10 @@ function App() {
     const id = String(product.id);
     const cart = loadSessionCart();
     const existing = cart[id] || {};
-    const unitPrice = existing.price ?? getAbsurdPrice();
+    const existingPrice = Number(existing.price);
+    const unitPrice = Number.isFinite(existingPrice) && existingPrice >= 1 && existingPrice < 10
+      ? existingPrice
+      : getAbsurdPrice();
     const quantityToAdd = Number(quantity) || 1;
 
     cart[id] = {
@@ -272,10 +283,6 @@ function App() {
   const handleQuantityInput = (productId, value) => {
     const normalized = Math.max(1, Number(value) || 1);
     setQuantityById((prev) => ({ ...prev, [productId]: normalized }));
-  };
-
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   const handleSearch = (event) => {
@@ -314,16 +321,17 @@ function App() {
 
   const [orderDetails, setOrderDetails] = useState(null);
 
-  const handlePaymentConfirmed = (paymentMethod) => {
+  const handlePaymentConfirmed = (paymentMethod, catPaymentImage) => {
     const cartItems = Object.values(loadSessionCart());
     const placedAt = new Date();
-    const orderNumber = `NAN-${placedAt.getFullYear()}${(placedAt.getMonth() + 1).toString().padStart(2, '0')}${placedAt.getDate().toString().padStart(2, '0')}-${placedAt.getHours().toString().padStart(2, '0')}${placedAt.getMinutes().toString().padStart(2, '0')}-${Math.floor(Math.random() * 900 + 100)}`;
+    const orderNumber = `ORD-${placedAt.getFullYear()}${(placedAt.getMonth() + 1).toString().padStart(2, '0')}${placedAt.getDate().toString().padStart(2, '0')}-${Math.floor(Math.random() * 900000 + 100000)}`;
     const totalPrice = cartItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0) +
       (deliveryDetails?.fee || 0);
 
     setOrderDetails({
       orderNumber,
       paymentMethod,
+      catPaymentImage,
       placedAt: placedAt.toISOString(),
       items: cartItems,
       totalPrice,
@@ -346,12 +354,10 @@ function App() {
 
   const pageHeader = (
     <Header
-      theme={theme}
       currentPage={currentPage}
       searchQuery={searchQuery}
       setSearchQuery={setSearchQuery}
       onSearch={handleSearch}
-      toggleTheme={toggleTheme}
       menuOpen={menuOpen}
       toggleMenu={toggleMenu}
       onNavigate={handleNavigate}
@@ -632,9 +638,7 @@ int main() {
                                                 ? 'Maze Solver & Route Planner LLD'
                                                 : currentPage === 'task-scheduler-design'
                                                   ? 'Task Scheduler LLD'
-                                      : currentPage === 'clown'
-                                        ? 'CLOWNS PAGE'
-                                        : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
+                                      : `${currentPage.charAt(0).toUpperCase()}${currentPage.slice(1)}`;
 
     ReactGA.send({
       hitType: "pageview",
@@ -737,9 +741,7 @@ int main() {
   };
 
   const shuffledBorderColors = useMemo(() => {
-    const baseColors = theme === 'dark'
-      ? ['#5c46c3', '#2d64b8', '#4e8e31', '#4a7a8c', '#7d5ba6', '#3e5d8a']
-      : ['#a579ff', '#63b5ff', '#8be783', '#8ecae6', '#b8bedd', '#98c1d9'];
+    const baseColors = ['#5c46c3', '#2d64b8', '#4e8e31', '#4a7a8c', '#7d5ba6', '#3e5d8a'];
 
     const shuffled = [...baseColors];
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -747,7 +749,7 @@ int main() {
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
     return shuffled;
-  }, [theme]);
+  }, []);
 
   if (currentPage === 'search') {
     return (
@@ -755,7 +757,6 @@ int main() {
         {pageHeader}
         <Search
           theme={theme}
-          toggleTheme={toggleTheme}
           searchQuery={searchQuery}
           onBackClick={handleBackToMain}
           onCartUpdated={syncCartQuantity}
@@ -1155,15 +1156,6 @@ int main() {
     );
   }
 
-  if (currentPage === 'clown') {
-    return (
-      <div className={`app ${theme}`}>
-        {pageHeader}
-        <Clown theme={theme} />
-      </div>
-    );
-  }
-
   if (currentPage === 'cart') {
     return (
       <div className={`app ${theme}`}>
@@ -1251,7 +1243,10 @@ int main() {
         <section className="exhibit-hero">
           <div className="exhibit-card">
             <div className="exhibit-copy">
-              <span className="eyebrow">In the spotlight</span>
+              <div className="welcome-banner-intro">
+                <span className="eyebrow">In the spotlight</span>
+                <img className="welcome-clown-image" src="/clown.jpg" alt="Clown with a red nose" />
+              </div>
               <h1>{exhibit.name}</h1>
               <p>{exhibit.desc}</p>
 

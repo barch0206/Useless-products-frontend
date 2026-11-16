@@ -15,20 +15,11 @@
     box-shadow: 0 40px 120px rgba(0, 0, 0, 0.18), 0 0 30px rgba(0, 191, 255, 0.5);
 }
 
-.light .confirmation-header {
-    border-color: rgba(0, 123, 255, 0.2);
-    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.08), 0 0 20px rgba(0, 123, 255, 0.15);
-}
-
 .confirmation-header h1 {
     margin: 0 0 8px 0;
     font-size: 2.5rem;
     font-weight: 700;
     line-height: 1.2;
-}
-
-.light .confirmation-header h1 {
-    color: #1a1a1a;
 }
 
 .confirmation-subtitle {
@@ -87,10 +78,6 @@
     font-weight: 700;
 }
 
-.light .confirmation-card h2 {
-    color: #1a1a1a;
-}
-
 .order-details {
     margin-bottom: 32px;
     padding: 24px;
@@ -134,10 +121,51 @@
 
 .items-row {
     display: grid;
-    grid-template-columns: 2.5fr 0.8fr 1fr 1fr;
+    grid-template-columns: minmax(0, 2.5fr) 0.5fr 1fr 1fr;
     gap: 12px;
     align-items: center;
     padding: 8px 0;
+}
+
+.invoice-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.invoice-item img {
+    width: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.invoice-item p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.cat-payment-receipt {
+    margin-top: 16px;
+}
+
+.cat-payment-receipt p {
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+.cat-payment-receipt img {
+    display: block;
+    width: min(100%, 400px);
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid rgba(0, 191, 255, 0.3);
+    border-radius: 8px;
+    background: #fff;
 }
 
 .items-header {
@@ -242,5 +270,96 @@
 
     .continue-shopping-btn {
         width: 100%;
+    }
+
+    .items-row {
+        grid-template-columns: minmax(0, 2fr) 0.5fr 0.8fr 0.8fr;
+        gap: 6px;
+    }
+
+    .invoice-item {
+        gap: 8px;
+    }
+
+    .invoice-item img {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+    }
+}
+
+@media print {
+    @page {
+        margin: 16mm;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    .confirmation-content,
+    .confirmation-content * {
+        visibility: visible;
+    }
+
+    .confirmation-content {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    .confirmation-card {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+        color: #111;
+        text-align: left;
+        animation: none;
+    }
+
+    .confirmation-card h2,
+    .items-summary h3,
+    .order-details,
+    .items-row span,
+    .invoice-item p,
+    .order-total {
+        color: #111 !important;
+    }
+
+    .success-icon,
+    .order-message,
+    .action-buttons {
+        display: none !important;
+    }
+
+    .order-details,
+    .items-table,
+    .order-total {
+        border-color: #bbb;
+        background: #fff;
+    }
+
+    .items-table {
+        gap: 4px;
+    }
+
+    .items-row {
+        grid-template-columns: minmax(0, 2.5fr) 0.5fr 1fr 1fr;
+        gap: 8px;
+        break-inside: avoid;
+    }
+
+    .invoice-item img,
+    .cat-payment-receipt img {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
 }

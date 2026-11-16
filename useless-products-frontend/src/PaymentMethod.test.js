@@ -14,6 +14,7 @@ beforeEach(() => {
     jest.clearAllMocks();
     Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 2 });
     jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(canvasContext);
+    jest.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,cat');
     jest.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue({
         left: 0,
         top: 0,
@@ -78,7 +79,7 @@ test('rejects credit cards and accepts a drawn cat as payment', () => {
     expect(canvasContext.lineTo).toHaveBeenCalledWith(120, 100);
 
     fireEvent.click(submitButton);
-    expect(onConfirm).toHaveBeenCalledWith('🐈 Draw a Cat');
+    expect(onConfirm).toHaveBeenCalledWith('🐈 Draw a Cat', 'data:image/png;base64,cat');
 
     fireEvent.click(screen.getByRole('button', { name: /clear drawing/i }));
     expect(whiteboard.width).toBe(1600);
@@ -96,4 +97,30 @@ test('rejects credit cards and accepts a drawn cat as payment', () => {
     expect(canvasContext.moveTo).toHaveBeenLastCalledWith(40, 40);
     expect(canvasContext.lineTo).toHaveBeenLastCalledWith(120, 100);
     expect(submitButton).toBeEnabled();
+});
+
+test('plays the clown horn on each nose press and requires a bonk to submit payment', () => {
+    const onConfirm = jest.fn();
+    const play = jest.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    render(
+        <PaymentMethod
+            theme="dark"
+            onBackClick={jest.fn()}
+            onConfirm={onConfirm}
+        />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /bonk the clown/i }));
+    const submitButton = screen.getByRole('button', { name: /submit clown payment/i });
+    expect(submitButton).toBeDisabled();
+
+    const noseButton = screen.getByRole('button', { name: /bonk the clown nose to honk/i });
+    fireEvent.click(noseButton);
+    fireEvent.click(noseButton);
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('status')).toHaveTextContent('Bonks: 2');
+    expect(submitButton).toBeEnabled();
+
+    fireEvent.click(submitButton);
+    expect(onConfirm).toHaveBeenCalledWith('🤡 Bonk the Clown');
 });

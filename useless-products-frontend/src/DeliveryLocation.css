@@ -19,10 +19,6 @@
     font-size: 2.2rem;
 }
 
-.light .delivery-map-header h1 {
-    color: #1a1a1a;
-}
-
 .delivery-map-subtitle {
     margin: 0;
     color: var(--muted);
@@ -68,10 +64,6 @@
     background: #39434e;
 }
 
-.light .legend-road {
-    background: #b6c1cb;
-}
-
 .legend-store-search {
     border-radius: 5px;
     background: #7658b4;
@@ -107,10 +99,6 @@
     background: #202a35;
 }
 
-.light .delivery-map-grid {
-    background: #dce3e9;
-}
-
 .delivery-map-road,
 .delivery-map-building {
     display: grid;
@@ -126,10 +114,6 @@
     background: #39434e;
     cursor: pointer;
     transition: background 0.15s ease, transform 0.15s ease;
-}
-
-.light .delivery-map-road {
-    background: #b6c1cb;
 }
 
 .delivery-map-road:hover {
@@ -179,11 +163,6 @@
 .delivery-map-park {
     background: #2f704a;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-
-.light .delivery-map-building {
-    background: #a7b3bf;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 .delivery-map-selection {

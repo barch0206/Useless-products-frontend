@@ -131,7 +131,7 @@ function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick, de
                                 </p>
                                 {deliveryDetails && (
                                     <p>
-                                        <span>Map delivery ({deliveryDetails.ticks} ticks)</span>
+                                        <span>Freight cost</span>
                                         <span>{formatPrice(deliveryFee)}</span>
                                     </p>
                                 )}
