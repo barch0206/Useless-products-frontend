@@ -27,7 +27,7 @@ const configureCanvasContext = (canvas) => {
     return context;
 };
 
-function PaymentMethod({ theme, onBackClick, onConfirm }) {
+function PaymentMethod({ theme, onBackClick, onConfirm, isSubmitting = false, checkoutError = '' }) {
     const canvasRef = useRef(null);
     const clownAudioRef = useRef(null);
     const isDrawingRef = useRef(false);
@@ -164,11 +164,14 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                 </section>
 
                 <section className="payment-content">
+                    {checkoutError && <p className="payment-error" role="alert">{checkoutError}</p>}
+                    {isSubmitting && <p role="status">Completing your order…</p>}
                     <div className="payment-options">
                         <button
                             type="button"
                             className={`payment-option${selectedMethod === 'card' ? ' selected' : ''}`}
                             aria-pressed={selectedMethod === 'card'}
+                            disabled={isSubmitting}
                             onClick={() => {
                                 clearDrawing();
                                 setSelectedMethod('card');
@@ -181,6 +184,7 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                             type="button"
                             className={`payment-option${selectedMethod === 'clown' ? ' selected' : ''}`}
                             aria-pressed={selectedMethod === 'clown'}
+                            disabled={isSubmitting}
                             onClick={() => {
                                 if (selectedMethod !== 'clown') {
                                     setClownBonkCount(0);
@@ -196,6 +200,7 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                             type="button"
                             className={`payment-option${selectedMethod === 'doodle' ? ' selected' : ''}`}
                             aria-pressed={selectedMethod === 'doodle'}
+                            disabled={isSubmitting}
                             onClick={() => {
                                 setSelectedMethod('doodle');
                                 setDrawingError('');
@@ -249,10 +254,10 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                             <button
                                 type="button"
                                 className="refresh-btn confirm-doodle-payment"
-                                disabled={!hasDrawing || Boolean(drawingError)}
+                                disabled={!hasDrawing || Boolean(drawingError) || isSubmitting}
                                 onClick={() => onConfirm('Doodle me anything', canvasRef.current?.toDataURL('image/png'))}
                             >
-                                Submit doodle payment
+                                {isSubmitting ? 'Placing order…' : 'Submit doodle payment'}
                             </button>
                         </div>
                     )}
@@ -283,10 +288,10 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                             <button
                                 type="button"
                                 className="refresh-btn confirm-clown-payment"
-                                disabled={clownBonkCount === 0}
+                                disabled={clownBonkCount === 0 || isSubmitting}
                                 onClick={() => onConfirm('🤡 Bonk the Clown')}
                             >
-                                Submit clown payment
+                                {isSubmitting ? 'Placing order…' : 'Submit clown payment'}
                             </button>
                         </div>
                     )}

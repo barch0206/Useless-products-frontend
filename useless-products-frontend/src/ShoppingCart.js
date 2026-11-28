@@ -7,7 +7,8 @@ const formatPrice = (value) => {
     return Number(value).toLocaleString('en-US', {
         style: 'currency',
         currency: 'USD',
-        maximumFractionDigits: 0,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
     });
 };
 
@@ -25,30 +26,56 @@ const saveCartObject = (cart) => {
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
 };
 
-function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick, deliveryDetails }) {
-    const [cartItems, setCartItems] = useState([]);
+function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick, deliveryDetails, cartItems: suppliedCartItems, isLoading, error, onSetQuantity, onRemoveItem, onClearCart }) {
+    const [fallbackCartItems, setFallbackCartItems] = useState([]);
+    const cartItems = suppliedCartItems ?? fallbackCartItems;
 
     useEffect(() => {
-        const stored = loadCartObject();
-        setCartItems(Object.values(stored));
-    }, []);
+        if (suppliedCartItems === undefined) {
+            setFallbackCartItems(Object.values(loadCartObject()));
+        }
+    }, [suppliedCartItems]);
+
+    const updateFallbackCart = (nextItems) => {
+        const cart = Object.fromEntries(nextItems.map((item) => [String(item.id), item]));
+        saveCartObject(cart);
+        setFallbackCartItems(nextItems);
+        if (typeof onCartUpdated === 'function') onCartUpdated();
+    };
 
     const handleRemove = (id) => {
+        if (onRemoveItem) {
+            onRemoveItem(id);
+            return;
+        }
         const cart = loadCartObject();
         delete cart[id];
         saveCartObject(cart);
-        setCartItems(Object.values(cart));
+        setFallbackCartItems(Object.values(cart));
         if (typeof onCartUpdated === 'function') {
             onCartUpdated();
         }
     };
 
     const handleClearAll = () => {
+        if (onClearCart) {
+            onClearCart();
+            return;
+        }
         saveCartObject({});
-        setCartItems([]);
+        setFallbackCartItems([]);
         if (typeof onCartUpdated === 'function') {
             onCartUpdated();
         }
+    };
+
+    const handleQuantityChange = (id, value) => {
+        const quantity = Math.max(1, Math.floor(Number(value) || 1));
+        if (onSetQuantity) {
+            onSetQuantity(id, quantity);
+            return;
+        }
+        updateFallbackCart(cartItems.map((item) => String(item.id) === String(id) ? { ...item, quantity } : item));
     };
 
     const subtotal = cartItems.reduce((sum, item) => {
@@ -77,7 +104,9 @@ function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick, de
                 </section>
 
                 <section className="cart-content">
-                    {cartItems.length === 0 ? (
+                    {error && <p className="cart-error" role="alert">{error}</p>}
+                    {isLoading && <p role="status">Loading your account cart…</p>}
+                    {!isLoading && cartItems.length === 0 ? (
                         <div className="empty-cart">
                             <div className="empty-cart-icon">🛒</div>
                             <h2>Your Cart is Empty</h2>
@@ -89,22 +118,24 @@ function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick, de
                                 Start Shopping
                             </button>
                         </div>
-                    ) : (
+                    ) : !isLoading && (
                         <div className="cart-items">
                             {cartItems.map((item) => (
                                 <div key={item.id} className="cart-item">
-                                    {item.img ? (
-                                        <img src={item.img} alt={item.name} />
-                                    ) : (
-                                        <div className="cart-item-fallback">
-                                            No image available
-                                        </div>
-                                    )}
                                     <div className="item-details">
                                         <h3>{item.name}</h3>
                                         <p>{item.desc}</p>
                                         <p className="item-price">Unit: {formatPrice(item.price)}</p>
-                                        <p className="item-quantity">Quantity: {item.quantity}</p>
+                                        <label className="item-quantity">
+                                            <span>Quantity: {item.quantity}</span>
+                                            <input
+                                                aria-label={`Quantity for ${item.name}`}
+                                                type="number"
+                                                min="1"
+                                                value={item.quantity}
+                                                onChange={(event) => handleQuantityChange(item.id, event.target.value)}
+                                            />
+                                        </label>
                                         <p className="item-line-total">
                                             Total: {formatPrice(Number(item.price || 0) * Number(item.quantity || 0))}
                                         </p>
@@ -139,7 +170,7 @@ function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick, de
                                     <span>Total</span>
                                     <span>{formatPrice(totalPrice)}</span>
                                 </p>
-                                <button className="refresh-btn" onClick={onPlaceOrderClick}>
+                                <button className="refresh-btn" onClick={onPlaceOrderClick} disabled={isLoading}>
                                     Proceed to Checkout
                                 </button>
                             </div>

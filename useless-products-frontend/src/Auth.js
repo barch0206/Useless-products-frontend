@@ -13,6 +13,12 @@ function Auth({ theme, session, isServerReady, onAuthenticated, onLogout, onBack
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError('');
+        try {
+            const savedCart = JSON.parse(window.localStorage.getItem('uselessProductsCart') || '{}');
+            if (Object.keys(savedCart).length > 0 && !window.confirm('Signing in will remove the cart saved on this device. Continue?')) {
+                return;
+            }
+        } catch { }
         setIsSubmitting(true);
 
         try {
@@ -45,7 +51,7 @@ function Auth({ theme, session, isServerReady, onAuthenticated, onLogout, onBack
                     <div className="auth-heading">
                         <p className="auth-kicker">Customer identity infrastructure</p>
                         <h1>{session ? 'Your account' : mode === 'login' ? 'Sign in' : 'Create account'}</h1>
-                        <p>{session ? 'Your account is active. Your cart remains stored on this device.' : 'Access the account system we absolutely did not need.'}</p>
+                        <p>{session ? 'Your account is active. Your cart is synced to your account.' : 'Access the account system we absolutely did not need.'}</p>
                     </div>
 
                     {session ? (

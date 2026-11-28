@@ -22,6 +22,7 @@ import SlidingWindowAlgorithm from './SlidingWindowAlgorithm';
 import Auth from './Auth';
 import ProductMetadata from './ProductMetadata';
 import { API_BASE_URL, normalizeApiProduct, readProductEnvelope } from './productApi';
+import { checkoutCart, clearCart as clearRemoteCart, getCart, removeCartItem, setCartItemQuantity } from './cartApi';
 import ElevatorDesign from './ElevatorDesign';
 import CacheDesign from './CacheDesign';
 import ATMDesign from './ATMDesign';
@@ -110,7 +111,8 @@ const formatPrice = (value) => {
   return value.toLocaleString('en-US', {
     style: 'currency',
     currency: 'USD',
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   });
 };
 
@@ -305,6 +307,15 @@ function App() {
     const cart = loadCart();
     return Object.values(cart).reduce((total, item) => total + Number(item.quantity || 0), 0);
   });
+  const [localCart, setLocalCart] = useState(loadCart);
+  const [remoteCart, setRemoteCart] = useState([]);
+  const [cartLoading, setCartLoading] = useState(false);
+  const [cartError, setCartError] = useState('');
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+  const pendingCartQuantities = useRef({});
+  const cartSyncTimer = useRef(null);
+  const cartMutationQueue = useRef(Promise.resolve());
   const [deliveryDetails, setDeliveryDetails] = useState(loadDeliveryDetails);
   const [authSession, setAuthSession] = useState(() => {
     try {
@@ -314,6 +325,9 @@ function App() {
     }
   });
   const initialAuthSession = useRef(authSession);
+  const isAuthenticated = Boolean(authSession?.accessToken);
+  const activeCart = isAuthenticated ? remoteCart : localCart;
+  const activeCartItems = Array.isArray(activeCart) ? activeCart : Object.values(activeCart);
 
   const getRandomExhibit = () => DATA[Math.floor(Math.random() * DATA.length)];
   const initialExhibit = getRandomExhibit();
@@ -327,43 +341,187 @@ function App() {
   const productsSectionRef = useRef(null);
 
   const productPriceFor = (productId) => {
+    if (isAuthenticated) {
+      const remoteItem = remoteCart.find((item) => String(item.id) === String(productId));
+      if (remoteItem) return remoteItem.price;
+      const product = DATA.find((entry) => String(entry.id) === String(productId));
+      if (product?.basePriceCents) return product.basePriceCents / 100;
+    }
     const cart = loadCart();
     const existing = cart[String(productId)];
     return existing?.price ?? getAbsurdPrice();
   };
 
-  const syncCartQuantity = () => {
-    const cart = loadCart();
-    setCartQuantity(Object.values(cart).reduce((total, item) => total + Number(item.quantity || 0), 0));
-    if (Object.keys(cart).length === 0) {
+  const syncCartQuantity = (cart = activeCart) => {
+    const items = Array.isArray(cart) ? cart : Object.values(cart);
+    setCartQuantity(items.reduce((total, item) => total + Number(item.quantity || 0), 0));
+    if (items.length === 0) {
       setDeliveryDetails(null);
       window.sessionStorage.removeItem(DELIVERY_DETAILS_KEY);
     }
+  };
+
+  const refreshRemoteCart = async (accessToken = authSession?.accessToken) => {
+    if (!accessToken) return [];
+    const cart = await getCart(accessToken);
+    const items = (cart.items || []).map((item) => {
+      const product = DATA.find((entry) => String(entry.id) === String(item.productId));
+      return {
+        id: String(item.productId),
+        slug: item.slug,
+        name: item.name,
+        desc: product?.desc || '',
+        quantity: item.quantity,
+        price: Number(item.unitPriceCents || 0) / 100,
+        priceCents: Number(item.unitPriceCents || 0),
+        lineTotalCents: Number(item.lineTotalCents || 0),
+        stockQuantity: item.stockQuantity,
+        isActive: item.isActive,
+      };
+    });
+    setCartError('');
+    setRemoteCart(items);
+    syncCartQuantity(items);
+    return items;
+  };
+
+  const flushPendingCartQuantities = () => {
+    window.clearTimeout(cartSyncTimer.current);
+    const pending = Object.entries(pendingCartQuantities.current);
+    pendingCartQuantities.current = {};
+    if (!pending.length) return cartMutationQueue.current;
+
+    const operation = cartMutationQueue.current.then(async () => {
+      for (const [productId, quantity] of pending) {
+        await setCartItemQuantity(authSession.accessToken, productId, quantity);
+      }
+      await refreshRemoteCart(authSession.accessToken);
+    }).catch((error) => {
+      setCartError(error.message || 'Unable to sync your cart.');
+      return refreshRemoteCart(authSession.accessToken).catch(() => { });
+    });
+    cartMutationQueue.current = operation;
+    return operation;
+  };
+
+  const scheduleCartQuantitySync = (productId, quantity) => {
+    pendingCartQuantities.current[productId] = quantity;
+    window.clearTimeout(cartSyncTimer.current);
+    cartSyncTimer.current = window.setTimeout(() => {
+      flushPendingCartQuantities();
+    }, 500);
+  };
+
+  const handleSetCartQuantity = (productId, quantity) => {
+    const normalized = Math.max(1, Math.floor(Number(quantity) || 1));
+    if (!isAuthenticated) {
+      const id = String(productId);
+      const nextCart = { ...localCart, [id]: { ...localCart[id], quantity: normalized } };
+      saveCart(nextCart);
+      setLocalCart(nextCart);
+      syncCartQuantity(nextCart);
+      return;
+    }
+    const nextCart = remoteCart.map((item) => String(item.id) === String(productId)
+      ? { ...item, quantity: normalized }
+      : item);
+    setRemoteCart(nextCart);
+    syncCartQuantity(nextCart);
+    scheduleCartQuantitySync(productId, normalized);
+  };
+
+  const handleRemoveCartItem = async (productId) => {
+    const id = String(productId);
+    if (!isAuthenticated) {
+      const nextCart = { ...localCart };
+      delete nextCart[id];
+      saveCart(nextCart);
+      setLocalCart(nextCart);
+      syncCartQuantity(nextCart);
+      return;
+    }
+    delete pendingCartQuantities.current[id];
+    const nextCart = remoteCart.filter((item) => String(item.id) !== id);
+    setRemoteCart(nextCart);
+    syncCartQuantity(nextCart);
+    await flushPendingCartQuantities();
+    const operation = cartMutationQueue.current.then(async () => {
+      await removeCartItem(authSession.accessToken, id);
+      await refreshRemoteCart(authSession.accessToken);
+    }).catch(async (error) => {
+      setCartError(error.message || 'Unable to remove this item.');
+      await refreshRemoteCart(authSession.accessToken).catch(() => { });
+    });
+    cartMutationQueue.current = operation;
+  };
+
+  const handleClearCart = async () => {
+    if (!isAuthenticated) {
+      saveCart({});
+      setLocalCart({});
+      syncCartQuantity({});
+      return;
+    }
+    await flushPendingCartQuantities();
+    const operation = cartMutationQueue.current.then(async () => {
+      await clearRemoteCart(authSession.accessToken);
+      setRemoteCart([]);
+      syncCartQuantity([]);
+    }).catch(async (error) => {
+      setCartError(error.message || 'Unable to clear your cart.');
+      await refreshRemoteCart(authSession.accessToken).catch(() => { });
+    });
+    cartMutationQueue.current = operation;
   };
 
   const updateCart = (product, quantity) => {
     if (!product || quantity < 1) return;
 
     const id = String(product.id);
+    const quantityToAdd = Number(quantity) || 1;
+
+    if (isAuthenticated) {
+      const existing = remoteCart.find((item) => String(item.id) === id);
+      const nextQuantity = Number(existing?.quantity || 0) + quantityToAdd;
+      const price = existing?.price ?? Number(product.basePriceCents || 0) / 100;
+      const nextItem = {
+        id,
+        slug: product.slug,
+        name: product.name,
+        desc: product.desc,
+        quantity: nextQuantity,
+        price,
+        priceCents: existing?.priceCents ?? Number(product.basePriceCents || 0),
+      };
+      const nextCart = existing
+        ? remoteCart.map((item) => String(item.id) === id ? nextItem : item)
+        : [...remoteCart, nextItem];
+      setRemoteCart(nextCart);
+      syncCartQuantity(nextCart);
+      scheduleCartQuantitySync(id, nextQuantity);
+      setQuantityById((prev) => ({ ...prev, [id]: 1 }));
+      setCartMessage(`Added ${quantityToAdd} × ${product.name} to your account cart.`);
+      window.setTimeout(() => setCartMessage(''), 3200);
+      return;
+    }
+
     const cart = loadCart();
     const existing = cart[id] || {};
     const existingPrice = Number(existing.price);
     const unitPrice = Number.isFinite(existingPrice) && existingPrice >= 1 && existingPrice < 10
       ? existingPrice
       : getAbsurdPrice();
-    const quantityToAdd = Number(quantity) || 1;
-
     cart[id] = {
       id,
       name: product.name,
       desc: product.desc,
-      img: product.img || '',
       price: unitPrice,
       quantity: (existing.quantity || 0) + quantityToAdd,
     };
 
     saveCart(cart);
-    syncCartQuantity();
+    setLocalCart(cart);
+    syncCartQuantity(cart);
     setQuantityById((prev) => ({ ...prev, [id]: 1 }));
     setCartMessage(`Added ${quantityToAdd} × ${product.name} at ${formatPrice(unitPrice)} each.`);
     window.setTimeout(() => setCartMessage(''), 3200);
@@ -387,6 +545,11 @@ function App() {
 
   const toggleMenu = () => setMenuOpen((open) => !open);
   const handleNavigate = (page) => {
+    if (page === 'cart' && authSession?.accessToken) {
+      refreshRemoteCart(authSession.accessToken).catch((error) => {
+        setCartError(error.message || 'Unable to load your account cart.');
+      });
+    }
     setCurrentPage(page);
     setMenuOpen(false);
   };
@@ -410,6 +573,9 @@ function App() {
 
   const handleAuthenticated = (session, isNewRegistration) => {
     window.sessionStorage.setItem('useless-products-auth', JSON.stringify(session));
+    window.localStorage.removeItem(CART_STORAGE_KEY);
+    setLocalCart({});
+    setCartQuantity(0);
     setAuthSession(session);
     if (!isNewRegistration) setCurrentPage('main');
   };
@@ -428,12 +594,39 @@ function App() {
     }
     window.sessionStorage.removeItem('useless-products-auth');
     setAuthSession(null);
+    setRemoteCart([]);
+    syncCartQuantity(localCart);
   };
 
   const [orderDetails, setOrderDetails] = useState(null);
 
-  const handlePaymentConfirmed = (paymentMethod, doodleImage) => {
-    const cartItems = Object.values(loadCart());
+  const handlePaymentConfirmed = async (paymentMethod) => {
+    setCheckoutError('');
+    setIsPlacingOrder(true);
+    let checkoutResult = null;
+    let cartItems = activeCartItems;
+    try {
+      if (isAuthenticated) {
+        await flushPendingCartQuantities();
+        cartItems = await refreshRemoteCart();
+        checkoutResult = await checkoutCart(authSession.accessToken);
+        await refreshRemoteCart(authSession.accessToken).catch((error) => {
+          setCartError(error.message || 'The order completed, but the remaining cart could not be refreshed.');
+        });
+      }
+    } catch (error) {
+      setCheckoutError(error.message || 'Unable to complete checkout.');
+      setIsPlacingOrder(false);
+      return;
+    }
+
+    if (isAuthenticated) {
+      const fulfilledById = new Map((checkoutResult?.items || []).map((item) => [String(item.productId), item]));
+      cartItems = cartItems.map((item) => {
+        const outcome = fulfilledById.get(String(item.id));
+        return { ...item, requestedQuantity: item.quantity, quantity: outcome?.fulfilledQuantity || 0 };
+      }).filter((item) => item.quantity > 0);
+    }
     const placedAt = new Date();
     const orderNumber = `ORD-${placedAt.getFullYear()}${(placedAt.getMonth() + 1).toString().padStart(2, '0')}${placedAt.getDate().toString().padStart(2, '0')}-${Math.floor(Math.random() * 900000 + 100000)}`;
     const totalPrice = cartItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0) +
@@ -442,23 +635,25 @@ function App() {
     setOrderDetails({
       orderNumber,
       paymentMethod,
-      doodleImage,
       placedAt: placedAt.toISOString(),
       items: cartItems,
       totalPrice,
       deliveryDetails,
+      checkoutResult,
     });
-    saveCart({});
-    syncCartQuantity();
+    if (!isAuthenticated) {
+      saveCart({});
+      setLocalCart({});
+      syncCartQuantity({});
+    }
     setDeliveryDetails(null);
     window.sessionStorage.removeItem(DELIVERY_DETAILS_KEY);
     setCurrentPage('order-confirmation');
     setMenuOpen(false);
+    setIsPlacingOrder(false);
   };
 
   const handleBackFromOrderConfirmation = () => {
-    saveCart({});
-    syncCartQuantity();
     setCurrentPage('main');
     setMenuOpen(false);
   };
@@ -804,6 +999,41 @@ int main() {
       controller.abort();
     };
   }, []);
+
+  useEffect(() => {
+    if (!authSession?.accessToken) {
+      setRemoteCart([]);
+      setCartLoading(false);
+      return undefined;
+    }
+    let active = true;
+    setCartLoading(true);
+    getCart(authSession.accessToken)
+      .then((cart) => {
+        if (!active) return;
+        const items = (cart.items || []).map((item) => {
+          const product = DATA.find((entry) => String(entry.id) === String(item.productId));
+          return {
+            id: String(item.productId), slug: item.slug, name: item.name,
+            desc: product?.desc || '', quantity: item.quantity,
+            price: Number(item.unitPriceCents || 0) / 100,
+            priceCents: Number(item.unitPriceCents || 0),
+            lineTotalCents: Number(item.lineTotalCents || 0),
+            stockQuantity: item.stockQuantity, isActive: item.isActive,
+          };
+        });
+        setRemoteCart(items);
+        setCartQuantity(items.reduce((total, item) => total + Number(item.quantity || 0), 0));
+        setCartError('');
+        if (items.length === 0) {
+          setDeliveryDetails(null);
+          window.sessionStorage.removeItem(DELIVERY_DETAILS_KEY);
+        }
+      })
+      .catch((error) => setCartError(error.message || 'Unable to load your account cart.'))
+      .finally(() => { if (active) setCartLoading(false); });
+    return () => { active = false; };
+  }, [authSession?.accessToken]);
 
   useEffect(() => {
     const storedSession = initialAuthSession.current;
@@ -1380,6 +1610,12 @@ int main() {
           onCartUpdated={syncCartQuantity}
           onPlaceOrderClick={handlePlaceOrderClick}
           deliveryDetails={deliveryDetails}
+          cartItems={activeCartItems}
+          isLoading={cartLoading}
+          error={cartError}
+          onSetQuantity={handleSetCartQuantity}
+          onRemoveItem={handleRemoveCartItem}
+          onClearCart={handleClearCart}
         />
       </div>
     );
@@ -1399,7 +1635,7 @@ int main() {
   }
 
   if (currentPage === 'checkout') {
-    const subtotal = Object.values(loadCart()).reduce(
+    const subtotal = activeCartItems.reduce(
       (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
       0
     );
@@ -1425,6 +1661,8 @@ int main() {
           theme={theme}
           onBackClick={() => handleNavigate('checkout')}
           onConfirm={handlePaymentConfirmed}
+          isSubmitting={isPlacingOrder}
+          checkoutError={checkoutError}
         />
       </div>
     );

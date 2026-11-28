@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './OrderConfirmation.css';
 
 const formatPrice = (value) => {
     return Number(value).toLocaleString('en-US', {
         style: 'currency',
         currency: 'USD',
-        maximumFractionDigits: 0,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
     });
 };
 
 function OrderConfirmation({ theme, onBackClick, orderDetails }) {
+    const [showRefund, setShowRefund] = useState(false);
+
     if (!orderDetails) {
         return (
             <div className={`app ${theme}`}>
@@ -30,113 +33,134 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
         );
     }
 
-    const { orderNumber, paymentMethod, doodleImage, placedAt, items, totalPrice, deliveryDetails } = orderDetails;
+    const { orderNumber, paymentMethod, placedAt, items, totalPrice, deliveryDetails, checkoutResult } = orderDetails;
     const formattedDate = new Date(placedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-
-    const subtotal = items.reduce(
-        (sum, item) => sum + Number(item.price) * Number(item.quantity),
+    const displayItems = checkoutResult
+        ? checkoutResult.items.map((outcome) => {
+            const orderItem = items.find((item) => String(item.id) === String(outcome.productId));
+            return {
+                id: String(outcome.productId),
+                name: outcome.name,
+                desc: orderItem?.desc || '',
+                requestedQuantity: Number(outcome.requestedQuantity || 0),
+                fulfilledQuantity: Number(outcome.fulfilledQuantity || 0),
+                unfulfilledQuantity: Number(outcome.unfulfilledQuantity || 0),
+                unitPrice: Number(outcome.unitPriceCents || 0) / 100,
+            };
+        })
+        : items.map((item) => ({
+            ...item,
+            requestedQuantity: Number(item.quantity || 0),
+            fulfilledQuantity: Number(item.quantity || 0),
+            unfulfilledQuantity: 0,
+            unitPrice: Number(item.price || 0),
+        }));
+    const subtotal = displayItems.reduce(
+        (sum, item) => sum + item.unitPrice * item.fulfilledQuantity,
         0
     );
+    const refundAmount = Number(checkoutResult?.totalRefundAmountCents || 0) / 100;
 
     return (
         <div className={`app ${theme}`}>
             <main>
                 <section className="confirmation-header-section">
                     <div className="confirmation-header">
-                        <div>
-                            <h1>Order Placed Successfully! (Probably)</h1>
+                        <div className="confirmation-heading">
+                            <span className="order-status-mark" aria-hidden="true">✓</span>
+                            <div>
+                                <p className="order-status-label">Order confirmed</p>
+                                <h1>Thanks for your order</h1>
+                                <p className="confirmation-subtitle">Order #{orderNumber} · {formattedDate}</p>
+                            </div>
                         </div>
-                        <button className="back-btn" onClick={onBackClick}>
-                            Back to Shopping
+                        <button className="back-btn" onClick={() => window.print()}>
+                            Print receipt
                         </button>
                     </div>
                 </section>
 
                 <section className="confirmation-content">
-                    <div className="confirmation-card">
-                        <div className="success-icon">✓</div>
-                        <h2>Thank you for your order!</h2>
+                    <div className="order-meta" aria-label="Order details">
+                        <div><span>Order number</span><strong>#{orderNumber}</strong></div>
+                        <div><span>Order date</span><strong>{formattedDate}</strong></div>
+                        <div><span>Payment method</span><strong>{paymentMethod}</strong></div>
+                        {deliveryDetails && (
+                            <div>
+                                <span>Drop-off location</span>
+                                <strong>Row {deliveryDetails.location.row + 1}, column {deliveryDetails.location.column + 1}</strong>
+                            </div>
+                        )}
+                    </div>
 
-                        <div className="order-details">
-                            <p className="order-number">
-                                Your order number is <span className="order-id">#{orderNumber}</span>
-                            </p>
-                            <p className="order-date">
-                                Order placed: <strong>{formattedDate}</strong>
-                            </p>
-                            <p className="chosen-partner">
-                                Payment method: <strong>{paymentMethod}</strong>
-                            </p>
-                            {deliveryDetails && (
-                                <p className="chosen-partner">
-                                    Drop-off: <strong>Row {deliveryDetails.location.row + 1}, column {deliveryDetails.location.column + 1}</strong>
-                                </p>
-                            )}
-                            {doodleImage && (
-                                <div className="doodle-payment-receipt">
-                                    <p>Doodle submitted as payment</p>
-                                    <img src={doodleImage} alt="Doodle submitted as payment" />
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="items-summary">
-                            <h3>Order items</h3>
+                    <div className="order-layout">
+                        <section className="items-summary order-items-section">
+                            <div className="order-section-heading">
+                                <h2>Items in this order</h2>
+                                <span>{displayItems.length} line{displayItems.length !== 1 ? 's' : ''}</span>
+                            </div>
                             <div className="items-table">
                                 <div className="items-row items-header">
-                                    <span>Item</span>
-                                    <span>Qty</span>
+                                    <span>Product</span>
+                                    <span>Fulfilled</span>
                                     <span>Unit</span>
                                     <span>Total</span>
                                 </div>
-                                {items.map((item) => (
+                                {displayItems.map((item) => (
                                     <div key={item.id} className="items-row">
                                         <div className="invoice-item">
-                                            {item.img && <img src={item.img} alt={item.name} />}
                                             <div>
                                                 <strong>{item.name}</strong>
                                                 {item.desc && <p>{item.desc}</p>}
+                                                {item.unfulfilledQuantity > 0 && (
+                                                    <span className="fulfillment-note">
+                                                        {item.unfulfilledQuantity} not fulfilled
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
-                                        <span>{item.quantity}</span>
-                                        <span>{formatPrice(Number(item.price))}</span>
-                                        <span>{formatPrice(Number(item.price) * Number(item.quantity))}</span>
+                                        <span>{item.fulfilledQuantity} / {item.requestedQuantity}</span>
+                                        <span>{formatPrice(item.unitPrice)}</span>
+                                        <span>{formatPrice(item.unitPrice * item.fulfilledQuantity)}</span>
                                     </div>
                                 ))}
                             </div>
-                            <div className="order-total">
-                                <span>Subtotal</span>
-                                <strong>{formatPrice(subtotal)}</strong>
-                            </div>
+                        </section>
+
+                        <aside className="order-sidebar">
+                            <h2>Order summary</h2>
+                            <div className="summary-line"><span>Items subtotal</span><span>{formatPrice(subtotal)}</span></div>
                             {deliveryDetails && (
-                                <div className="order-total">
-                                    <span>Freight cost</span>
-                                    <strong>{formatPrice(deliveryDetails.fee)}</strong>
-                                </div>
+                                <div className="summary-line"><span>Delivery</span><span>{formatPrice(deliveryDetails.fee)}</span></div>
                             )}
-                            <div className="order-total">
-                                <span>Total</span>
-                                <strong>{formatPrice(totalPrice)}</strong>
-                            </div>
-                        </div>
-
-                        <div className="order-message">
-                            <p>
-                                Your order has been paid for with <strong>{paymentMethod}</strong>. Because our products are completely useless, they exist in a state of quantum superposition. They have both arrived at your house and never existed in the first place.
-                            </p>
-                            <p className="parody-reminder" style={{ marginTop: 12, fontWeight: 700, color: '#ffcc00' }}>
-                                Note: This is a parody website — no real payment or delivery will occur.
-                            </p>
-                        </div>
-
-                        <div className="action-buttons">
-                            <button className="refresh-btn" onClick={() => window.print()}>
-                                Print / Save Invoice as PDF
-                            </button>
-                            <button className="refresh-btn continue-shopping-btn" onClick={onBackClick}>
-                                Continue Shopping
-                            </button>
-                        </div>
+                            <div className="summary-line order-grand-total"><strong>Order total</strong><strong>{formatPrice(totalPrice)}</strong></div>
+                            <p className="parody-reminder">Parody order only. No payment or delivery is processed.</p>
+                            {refundAmount > 0 && (
+                                <section className="refund-panel">
+                                    <div>
+                                        <span>Unfulfilled amount</span>
+                                        <strong>{formatPrice(refundAmount)}</strong>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="refund-button"
+                                        aria-expanded={showRefund}
+                                        onClick={() => setShowRefund((visible) => !visible)}
+                                    >
+                                        {showRefund ? 'Hide refund' : 'Get refund'}
+                                    </button>
+                                    {showRefund && (
+                                        <img className="refund-image" src="/refund.jpg" alt="Refund confirmation" />
+                                    )}
+                                    <p>This amount is informational. No payment or refund was processed.</p>
+                                </section>
+                            )}
+                        </aside>
+                    </div>
+                    <div className="action-buttons">
+                        <button className="refresh-btn continue-shopping-btn" onClick={onBackClick}>
+                            Continue shopping
+                        </button>
                     </div>
                 </section>
             </main>
