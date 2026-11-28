@@ -19,6 +19,9 @@ import ComplexityCheatSheet from './ComplexityCheatSheet';
 import KadaneAlgorithm from './KadaneAlgorithm';
 import RabinKarpAlgorithm from './RabinKarpAlgorithm';
 import SlidingWindowAlgorithm from './SlidingWindowAlgorithm';
+import Auth from './Auth';
+import ProductMetadata from './ProductMetadata';
+import { API_BASE_URL, normalizeApiProduct, readProductEnvelope } from './productApi';
 import ElevatorDesign from './ElevatorDesign';
 import CacheDesign from './CacheDesign';
 import ATMDesign from './ATMDesign';
@@ -122,10 +125,11 @@ const MENU_ITEMS = [
   { page: 'search', label: 'Search Page' },
   { page: 'corporate', label: 'Corporate Life Hacks' },
   { page: 'about', label: 'About Us' },
+  { page: 'account', label: 'Account' },
   { page: 'cart', label: 'Shopping Cart' },
 ];
 
-function Header({ currentPage, searchQuery, setSearchQuery, onSearch, menuOpen, toggleMenu, onNavigate, isServerReady, serverStatus, cartQuantity }) {
+function Header({ currentPage, searchQuery, setSearchQuery, onSearch, menuOpen, toggleMenu, onNavigate, isServerReady, serverStatus, cartQuantity, authSession }) {
   return (
     <>
       <header className="header">
@@ -149,6 +153,9 @@ function Header({ currentPage, searchQuery, setSearchQuery, onSearch, menuOpen, 
         </form>
 
         <div className="header-actions">
+          <button type="button" className="account-toggle" onClick={() => onNavigate('account')}>
+            {authSession?.user?.displayName || authSession?.user?.email || 'Sign in'}
+          </button>
           <button
             type="button"
             className="cart-toggle"
@@ -234,10 +241,18 @@ function App() {
     return Object.values(cart).reduce((total, item) => total + Number(item.quantity || 0), 0);
   });
   const [deliveryDetails, setDeliveryDetails] = useState(loadDeliveryDetails);
+  const [authSession, setAuthSession] = useState(() => {
+    try {
+      return JSON.parse(window.sessionStorage.getItem('useless-products-auth') || 'null');
+    } catch {
+      return null;
+    }
+  });
+  const initialAuthSession = useRef(authSession);
 
   const getRandomExhibit = () => DATA[Math.floor(Math.random() * DATA.length)];
   const initialExhibit = getRandomExhibit();
-  const [exhibit] = useState(initialExhibit);
+  const [exhibit, setExhibit] = useState(initialExhibit);
   const [products, setProducts] = useState(() => DATA.filter(p => p.id !== initialExhibit.id));
   const [isLoading, setIsLoading] = useState(false);
   const [serverStatus, setServerStatus] = useState('connecting');
@@ -328,6 +343,27 @@ function App() {
     setMenuOpen(false);
   };
 
+  const handleAuthenticated = (session) => {
+    window.sessionStorage.setItem('useless-products-auth', JSON.stringify(session));
+    setAuthSession(session);
+  };
+
+  const handleLogout = async () => {
+    if (authSession?.refreshToken) {
+      try {
+        await fetch(`${API_BASE_URL}/logout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken: authSession.refreshToken }),
+        });
+      } catch (error) {
+        console.error('Unable to revoke refresh token:', error);
+      }
+    }
+    window.sessionStorage.removeItem('useless-products-auth');
+    setAuthSession(null);
+  };
+
   const [orderDetails, setOrderDetails] = useState(null);
 
   const handlePaymentConfirmed = (paymentMethod, catPaymentImage) => {
@@ -373,23 +409,9 @@ function App() {
       isServerReady={isServerReady}
       serverStatus={serverStatus}
       cartQuantity={cartQuantity}
+      authSession={authSession}
     />
   );
-
-  const normalizeApiProduct = (product) => {
-    if (!product) return { id: Math.random(), name: "Unknown Glitch", desc: "This product is so useless it doesn't even exist.", img: "" };
-
-    return {
-      id: product.id || Math.random(),
-      name: product.productName ?? product.name ?? "Unnamed Inutility",
-      desc: product.description ?? product.desc ?? "No description provided, likely because there's nothing to say about this.",
-      img: product.imagePath
-        ? (product.imagePath.startsWith('http')
-          ? product.imagePath
-          : `https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/${product.imagePath}`)
-        : null,
-    };
-  };
 
   const elevatorDesignCode = `#include <bits/stdc++.h>
 using namespace std;
@@ -687,7 +709,7 @@ int main() {
       }
 
       try {
-        const response = await fetch('https://useless-products-backend.onrender.com/api/v1/health', {
+        const response = await fetch(`${API_BASE_URL}/api/v1/health`, {
           signal: controller.signal
         });
 
@@ -717,13 +739,85 @@ int main() {
     };
   }, []);
 
+  useEffect(() => {
+    const storedSession = initialAuthSession.current;
+    if (!storedSession?.accessToken || !storedSession?.refreshToken) return undefined;
+
+    const controller = new AbortController();
+    let active = true;
+    const restoreSession = async () => {
+      try {
+        let response = await fetch(`${API_BASE_URL}/me`, {
+          headers: { Authorization: `Bearer ${storedSession.accessToken}` },
+          signal: controller.signal,
+        });
+
+        if (response.ok) {
+          const user = await response.json();
+          if (active) handleAuthenticated({ ...storedSession, user });
+          return;
+        }
+
+        response = await fetch(`${API_BASE_URL}/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken: storedSession.refreshToken }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Stored session could not be refreshed.');
+
+        const refreshedSession = await response.json();
+        if (active) handleAuthenticated(refreshedSession);
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        if (active) {
+          window.sessionStorage.removeItem('useless-products-auth');
+          setAuthSession(null);
+        }
+      }
+    };
+
+    restoreSession();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isServerReady) return undefined;
+
+    const controller = new AbortController();
+    const loadCatalog = async () => {
+      try {
+        const exhibitResponse = await fetch(`${API_BASE_URL}/api/v1/products/exhibit`, { signal: controller.signal });
+        if (!exhibitResponse.ok) throw new Error(`Failed to fetch exhibit: ${exhibitResponse.status}`);
+        const nextExhibit = normalizeApiProduct(await exhibitResponse.json());
+        if (!nextExhibit) return;
+        setExhibit(nextExhibit);
+
+        const productsResponse = await fetch(
+          `${API_BASE_URL}/api/v1/products/random?total=8&excludeId=${encodeURIComponent(nextExhibit.id)}`,
+          { signal: controller.signal }
+        );
+        if (!productsResponse.ok) throw new Error(`Failed to fetch products: ${productsResponse.status}`);
+        setProducts(readProductEnvelope(await productsResponse.json()));
+      } catch (error) {
+        if (error.name !== 'AbortError') console.error('Unable to load product catalog:', error);
+      }
+    };
+
+    loadCatalog();
+    return () => controller.abort();
+  }, [isServerReady]);
+
   const refreshProducts = async () => {
     if (!exhibit || !isServerReady || isLoading) return;
     const controller = new AbortController();
     setIsLoading(true);
     try {
       const response = await fetch(
-        `https://useless-products-backend.onrender.com/api/v1/products/random?total=8&excludeId=${exhibit.id}`
+        `${API_BASE_URL}/api/v1/products/random?total=8&excludeId=${encodeURIComponent(exhibit.id)}`
         , { signal: controller.signal }
       );
       if (!response.ok) {
@@ -731,9 +825,7 @@ int main() {
       }
 
       const data = await response.json();
-      const fetchedProducts = Array.isArray(data.products)
-        ? data.products.map(normalizeApiProduct)
-        : [];
+      const fetchedProducts = readProductEnvelope(data);
 
       setProducts(fetchedProducts);
     } catch (error) {
@@ -778,6 +870,22 @@ int main() {
     );
   }
 
+  if (currentPage === 'account') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <Auth
+          theme={theme}
+          session={authSession}
+          isServerReady={isServerReady}
+          onAuthenticated={handleAuthenticated}
+          onLogout={handleLogout}
+          onBackClick={handleBackToMain}
+        />
+      </div>
+    );
+  }
+
   if (currentPage === 'all') {
     return (
       <div className={`app ${theme}`}>
@@ -785,6 +893,9 @@ int main() {
         <AllProducts
           theme={theme}
           onBackClick={handleBackToMain}
+          onAddToCart={updateCart}
+          isServerReady={isServerReady}
+          cartMessage={cartMessage}
         />
       </div>
     );
@@ -1285,6 +1396,7 @@ int main() {
                 <img className="welcome-clown-image" src="/clown.jpg" alt="Clown with a red nose" />
               </div>
               <h1>{exhibit.name}</h1>
+              <ProductMetadata product={exhibit} />
               <p>{exhibit.desc}</p>
 
               <div className="hero-purchase-row">
@@ -1307,7 +1419,11 @@ int main() {
               </div>
             </div>
             <div className="exhibit-preview">
-              <img src={exhibit.img} alt={exhibit.name} loading="lazy" />
+              {exhibit.img ? (
+                <img src={exhibit.img} alt={exhibit.name} loading="lazy" />
+              ) : (
+                <div className="no-image-fallback"><span>Product image not provided</span></div>
+              )}
             </div>
           </div>
         </section>
@@ -1344,6 +1460,7 @@ int main() {
                 <div className="product-copy">
                   <h2 className="product-name">{product.name}</h2>
                   <p className="product-desc">{product.desc}</p>
+                  <ProductMetadata product={product} />
                 </div>
 
                 <div className="product-footer">

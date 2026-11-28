@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import './Search.css';
+import ProductMetadata from './ProductMetadata';
+import { API_BASE_URL, readProductEnvelope } from './productApi';
 
 /**
  * Constants placed outside to prevent re-allocation and dependency issues.
@@ -14,7 +16,6 @@ const SEARCH_MESSAGES = [
     "ways to make your life 10% harder."
 ];
 
-const SUPABASE_STORAGE_URL = 'https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/';
 const CART_STORAGE_KEY = 'uselessProductsCart';
 
 const formatPrice = (value) => {
@@ -54,23 +55,6 @@ function Search({ theme, searchQuery, onBackClick, onCartUpdated }) {
         SEARCH_MESSAGES[Math.floor(Math.random() * SEARCH_MESSAGES.length)]
     );
 
-    /**
-     * Data Normalization
-     */
-    const normalizeProduct = useCallback((product) => {
-        if (!product) return null;
-        return {
-            id: product.id || Math.random(),
-            name: product.productName ?? product.name ?? "Mystery Item",
-            desc: product.description ?? product.desc ?? "No description available for this nonsense.",
-            img: product.imagePath
-                ? (product.imagePath.startsWith('http')
-                    ? product.imagePath
-                    : `${SUPABASE_STORAGE_URL}${product.imagePath}`)
-                : null,
-        };
-    }, []);
-
     // 2. Fetch Logic
     const fetchSearchResults = useCallback(async (query, signal) => {
         const trimmedQuery = query?.trim();
@@ -81,16 +65,14 @@ function Search({ theme, searchQuery, onBackClick, onCartUpdated }) {
 
         try {
             const response = await fetch(
-                `https://useless-products-backend.onrender.com/api/v1/products/search?q=${encodeURIComponent(trimmedQuery)}&limit=12`,
+                `${API_BASE_URL}/api/v1/products/search?q=${encodeURIComponent(trimmedQuery)}&limit=12`,
                 { signal } // Allows cancelling the request
             );
 
             if (!response.ok) throw new Error("Search failed");
 
             const data = await response.json();
-            const products = data.products || [];
-            // Filter out nulls from normalization if any
-            setSearchResults(products.map(normalizeProduct).filter(Boolean));
+            setSearchResults(readProductEnvelope(data));
         } catch (error) {
             if (error.name === 'AbortError') return;
             console.error("Error searching:", error);
@@ -98,7 +80,7 @@ function Search({ theme, searchQuery, onBackClick, onCartUpdated }) {
         } finally {
             setIsLoading(false);
         }
-    }, [normalizeProduct]);
+    }, []);
 
     // Initial search and cleanup
     useEffect(() => {
@@ -234,6 +216,7 @@ function Search({ theme, searchQuery, onBackClick, onCartUpdated }) {
                                     <div className="product-copy">
                                         <h2 className="product-name">{product.name}</h2>
                                         <p className="product-desc">{product.desc}</p>
+                                        <ProductMetadata product={product} />
                                     </div>
 
                                     <div className="product-footer">
