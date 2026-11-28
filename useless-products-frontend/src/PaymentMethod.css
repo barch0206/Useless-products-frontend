@@ -75,7 +75,7 @@
     color: var(--text);
 }
 
-.cat-payment-card {
+.doodle-payment-card {
     margin-top: 24px;
     padding: 24px;
     border: 1px solid var(--border);
@@ -83,7 +83,7 @@
     background: var(--panel);
 }
 
-.cat-payment-heading {
+.doodle-payment-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -91,23 +91,23 @@
     margin-bottom: 16px;
 }
 
-.cat-payment-heading h2 {
+.doodle-payment-heading h2 {
     margin: 0 0 6px;
 }
 
-.cat-payment-heading p {
+.doodle-payment-heading p {
     margin: 0;
     color: var(--muted);
 }
 
-.cat-whiteboard-frame {
+.doodle-canvas-frame {
     overflow: hidden;
     border: 1px solid #cbd5e1;
     border-radius: 12px;
     background: #fff;
 }
 
-.cat-whiteboard {
+.doodle-canvas {
     display: block;
     width: 100%;
     height: auto;
@@ -128,14 +128,14 @@
     font-weight: 600;
 }
 
-.confirm-cat-payment {
+.confirm-doodle-payment {
     width: 100%;
     padding: 14px 20px;
     font-size: 1rem;
     font-weight: 700;
 }
 
-.confirm-cat-payment:disabled {
+.confirm-doodle-payment:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -157,7 +157,7 @@
     margin: 0;
 }
 
-.clown-payment-card > div:first-child p,
+.clown-payment-card>div:first-child p,
 .clown-bonk-count {
     color: var(--muted);
 }
@@ -219,11 +219,11 @@
         width: 100%;
     }
 
-    .cat-payment-card {
+    .doodle-payment-card {
         padding: 18px;
     }
 
-    .cat-payment-heading {
+    .doodle-payment-heading {
         align-items: flex-start;
     }
 

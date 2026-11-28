@@ -39,7 +39,7 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
     const supportsPointerEvents = typeof window !== 'undefined' && 'PointerEvent' in window;
 
     useEffect(() => {
-        if (selectedMethod !== 'cat') return;
+        if (selectedMethod !== 'doodle') return;
 
         const canvas = canvasRef.current;
         if (!canvas) return;
@@ -75,7 +75,7 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
     };
 
     const startDrawing = (event) => {
-        if (selectedMethod !== 'cat') return;
+        if (selectedMethod !== 'doodle') return;
         const canvas = canvasRef.current;
         const context = canvas?.getContext('2d');
         if (!canvas || !context) {
@@ -194,15 +194,15 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                         </button>
                         <button
                             type="button"
-                            className={`payment-option${selectedMethod === 'cat' ? ' selected' : ''}`}
-                            aria-pressed={selectedMethod === 'cat'}
+                            className={`payment-option${selectedMethod === 'doodle' ? ' selected' : ''}`}
+                            aria-pressed={selectedMethod === 'doodle'}
                             onClick={() => {
-                                setSelectedMethod('cat');
+                                setSelectedMethod('doodle');
                                 setDrawingError('');
                             }}
                         >
-                            <strong>🐈 Draw a Cat</strong>
-                            <span>Accepted forms of currency: cats</span>
+                            <strong>Doodle me anything</strong>
+                            <span>Any doodle will do.</span>
                         </button>
                     </div>
 
@@ -212,12 +212,12 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                         </div>
                     )}
 
-                    {selectedMethod === 'cat' && (
-                        <div className="cat-payment-card">
-                            <div className="cat-payment-heading">
+                    {selectedMethod === 'doodle' && (
+                        <div className="doodle-payment-card">
+                            <div className="doodle-payment-heading">
                                 <div>
-                                    <h2>Draw your cat</h2>
-                                    <p>Accepted forms of currency: cats</p>
+                                    <h2>Doodle me anything</h2>
+                                    <p>No subject, skill, or artistic merit required.</p>
                                 </div>
                                 <button
                                     type="button"
@@ -228,11 +228,11 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                                     Clear drawing
                                 </button>
                             </div>
-                            <div className="cat-whiteboard-frame">
+                            <div className="doodle-canvas-frame">
                                 <canvas
                                     ref={canvasRef}
-                                    className="cat-whiteboard"
-                                    aria-label="Whiteboard for drawing a cat"
+                                    className="doodle-canvas"
+                                    aria-label="Doodle payment canvas"
                                     onPointerDown={startDrawing}
                                     onPointerMove={continueDrawing}
                                     onPointerUp={stopDrawing}
@@ -248,11 +248,11 @@ function PaymentMethod({ theme, onBackClick, onConfirm }) {
                             {drawingError && <p className="payment-error" role="alert">{drawingError}</p>}
                             <button
                                 type="button"
-                                className="refresh-btn confirm-cat-payment"
+                                className="refresh-btn confirm-doodle-payment"
                                 disabled={!hasDrawing || Boolean(drawingError)}
-                                onClick={() => onConfirm('🐈 Draw a Cat', canvasRef.current?.toDataURL('image/png'))}
+                                onClick={() => onConfirm('Doodle me anything', canvasRef.current?.toDataURL('image/png'))}
                             >
-                                Submit cat payment
+                                Submit doodle payment
                             </button>
                         </div>
                     )}

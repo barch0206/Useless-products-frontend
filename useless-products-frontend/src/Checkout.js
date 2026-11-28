@@ -130,7 +130,7 @@ function Checkout({ theme, onBackClick, onPlaceOrder, subtotal, deliveryDetails 
                         </div>
                         <div className="tos-modal-content">
                             <p>
-                                By checking this box, you acknowledge that you are attempting to purchase a fictional object, such as Metal Murder Mittens. If we were to actually ship this to you, your cat would legally be allowed to sue you. You also agree that clicking 'Place Order' will do absolutely nothing except consume 40 milliseconds of our database's time.
+                                By checking this box, you acknowledge that you are attempting to purchase a fictional object, such as Metal Murder Mittens. Any doodle submitted during checkout will be treated as valid payment. You also agree that clicking 'Place Order' will do absolutely nothing except consume 40 milliseconds of our database's time.
                             </p>
                         </div>
                     </div>

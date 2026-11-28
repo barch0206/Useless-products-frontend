@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import OrderConfirmation from './OrderConfirmation';
 
-test('shows an illustrated invoice with cat payment details and opens print to save as PDF', () => {
+test('shows an illustrated invoice with doodle payment details and opens print to save as PDF', () => {
     const print = jest.fn();
     Object.defineProperty(window, 'print', { configurable: true, value: print });
 
@@ -11,8 +11,8 @@ test('shows an illustrated invoice with cat payment details and opens print to s
             onBackClick={jest.fn()}
             orderDetails={{
                 orderNumber: 'ORD-20260102-123456',
-                paymentMethod: '🐈 Draw a Cat',
-                catPaymentImage: 'data:image/png;base64,cat',
+                paymentMethod: 'Doodle me anything',
+                doodleImage: 'data:image/png;base64,doodle',
                 placedAt: '2026-01-02T03:04:00.000Z',
                 items: [{
                     id: '1',
@@ -34,9 +34,9 @@ test('shows an illustrated invoice with cat payment details and opens print to s
 
     expect(screen.getByText('Guaranteed to shatter on first impact.')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Glass Hammer' })).toHaveAttribute('src', '/glass-hammer.jpg');
-    expect(screen.getByRole('img', { name: 'Cat drawing submitted as payment' })).toHaveAttribute(
+    expect(screen.getByRole('img', { name: 'Doodle submitted as payment' })).toHaveAttribute(
         'src',
-        'data:image/png;base64,cat'
+        'data:image/png;base64,doodle'
     );
     expect(screen.getByText('Subtotal')).toBeInTheDocument();
     expect(screen.getByText('Freight cost')).toBeInTheDocument();

@@ -86,12 +86,7 @@ function AllProducts({ theme, onBackClick, onAddToCart, isServerReady, cartMessa
                     <div className="product-grid">
                         {products.map((product) => (
                             <article className="product-card" key={product.id}>
-                                <div className="image-container">
-                                    <div className="no-image-fallback"><span>Product image not provided</span></div>
-                                </div>
                                 <div className="product-copy">
-                                    <h2 className="product-name">{product.name}</h2>
-                                    <p className="product-desc">{product.desc}</p>
                                     <ProductMetadata product={product} />
                                 </div>
                                 <div className="product-footer">

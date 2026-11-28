@@ -52,7 +52,7 @@ const fireTouchEvent = (element, type, { clientX = 0, clientY = 0 } = {}) => {
     fireEvent(element, event);
 };
 
-test('rejects credit cards and accepts a drawn cat as payment', () => {
+test('rejects credit cards and accepts any doodle as payment', () => {
     const onConfirm = jest.fn();
     render(
         <PaymentMethod
@@ -66,11 +66,11 @@ test('rejects credit cards and accepts a drawn cat as payment', () => {
     expect(screen.getByRole('status')).toHaveTextContent("Unfortunately, we don't accept those.");
     expect(onConfirm).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: /draw a cat/i }));
-    const submitButton = screen.getByRole('button', { name: /submit cat payment/i });
+    fireEvent.click(screen.getByRole('button', { name: /doodle me anything/i }));
+    const submitButton = screen.getByRole('button', { name: /submit doodle payment/i });
     expect(submitButton).toBeDisabled();
 
-    const whiteboard = screen.getByLabelText(/whiteboard for drawing a cat/i);
+    const whiteboard = screen.getByLabelText(/doodle payment canvas/i);
     firePointerEvent(whiteboard, 'pointerdown', { pointerId: 1, clientX: 20, clientY: 20 });
     firePointerEvent(whiteboard, 'pointermove', { pointerId: 1, clientX: 60, clientY: 50 });
     firePointerEvent(whiteboard, 'pointerup', { pointerId: 1 });
@@ -79,7 +79,7 @@ test('rejects credit cards and accepts a drawn cat as payment', () => {
     expect(canvasContext.lineTo).toHaveBeenCalledWith(120, 100);
 
     fireEvent.click(submitButton);
-    expect(onConfirm).toHaveBeenCalledWith('🐈 Draw a Cat', 'data:image/png;base64,cat');
+    expect(onConfirm).toHaveBeenCalledWith('Doodle me anything', 'data:image/png;base64,cat');
 
     fireEvent.click(screen.getByRole('button', { name: /clear drawing/i }));
     expect(whiteboard.width).toBe(1600);

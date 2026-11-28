@@ -30,7 +30,7 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
         );
     }
 
-    const { orderNumber, paymentMethod, catPaymentImage, placedAt, items, totalPrice, deliveryDetails } = orderDetails;
+    const { orderNumber, paymentMethod, doodleImage, placedAt, items, totalPrice, deliveryDetails } = orderDetails;
     const formattedDate = new Date(placedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
     const subtotal = items.reduce(
@@ -72,10 +72,10 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
                                     Drop-off: <strong>Row {deliveryDetails.location.row + 1}, column {deliveryDetails.location.column + 1}</strong>
                                 </p>
                             )}
-                            {catPaymentImage && (
-                                <div className="cat-payment-receipt">
-                                    <p>Cat submitted as payment</p>
-                                    <img src={catPaymentImage} alt="Cat drawing submitted as payment" />
+                            {doodleImage && (
+                                <div className="doodle-payment-receipt">
+                                    <p>Doodle submitted as payment</p>
+                                    <img src={doodleImage} alt="Doodle submitted as payment" />
                                 </div>
                             )}
                         </div>
@@ -122,7 +122,7 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
 
                         <div className="order-message">
                             <p>
-                                Your order has been paid for with <strong>{paymentMethod}</strong>. Because our products are completely useless, they exist in a state of quantum superposition. They have both arrived at your house and never existed in the first place. 
+                                Your order has been paid for with <strong>{paymentMethod}</strong>. Because our products are completely useless, they exist in a state of quantum superposition. They have both arrived at your house and never existed in the first place.
                             </p>
                             <p className="parody-reminder" style={{ marginTop: 12, fontWeight: 700, color: '#ffcc00' }}>
                                 Note: This is a parody website — no real payment or delivery will occur.

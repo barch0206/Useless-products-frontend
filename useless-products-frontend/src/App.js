@@ -216,12 +216,77 @@ function Header({ currentPage, searchQuery, setSearchQuery, onSearch, menuOpen, 
 }
 
 const DATA = [
-  { id: 22, name: "Inflatable Anchor", desc: "Lightweight and easy to carry. Once deployed, it floats gracefully on the surface while your boat drifts away.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_brightly_colored_comedically_lightweight_anchor_0.jpg" },
-  { id: 2, name: "Waterproof Towel", desc: "Stay wet efficiently. Our hydrophobic fibers ensure the towel never absorbs a drop, leaving you as soaked as the moment you stepped out.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/lucid-origin_A_waterproof_towel._The_towel_looks_like_it_is_scared_of_water_and_running_away_-0.jpg" },
-  { id: 21, name: "Solar Flashlight", desc: "A revolution in eco-lighting. Works perfectly in broad daylight. Automatically deactivates in darkness to save energy.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/pexels-leondark-18678168.jpg" },
-  { id: 28, name: "Glass Hammer", desc: "The ultimate aesthetic tool. Features a transparent glass handle and head. Guaranteed to shatter on first impact.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/IMG_20260405_200259.png" },
-  { id: 23, name: "Screenless Phone", desc: "Reconnect with reality. A premium titanium block with zero distractions. No battery required.", img: "https://tajpggkeslwptgqgswyi.supabase.co/storage/v1/object/public/product-images/Lucid_Origin_A_retrofuturistic_smartphone_with_a_distinctive_d_0.jpg" },
-];
+  {
+    id: 1,
+    slug: 'delete-from-without-where',
+    name: 'The DELETE FROM Without a WHERE Clause',
+    short_tagline: 'Wipes the entire table in one clean, irreversible sweep—no backups required.',
+    description: 'A classic production rite of passage that clears every row in milliseconds. In real backend systems, always scope destructive writes with an explicit WHERE clause, run inside a transaction when appropriate, and keep test suites isolated from shared databases.',
+    category: 'Database',
+    base_price_cents: 9999,
+    code_snippet: 'DELETE FROM products;',
+    severity_default: 'Resume-Generating',
+    stock_quantity: 50,
+    is_active: true,
+    is_featured: true,
+  },
+  {
+    id: 2,
+    slug: 'unparameterized-raw-sql-interpolation',
+    name: 'Unparameterized Raw SQL String Interpolation',
+    short_tagline: 'Concatenates raw user input straight into queries so every search bar is a SQLi playground.',
+    description: 'Builds SQL strings directly from request inputs instead of using bound parameters. In real backend systems, always use parameterized queries or prepared statements so untrusted input is treated strictly as data rather than executable SQL.',
+    category: 'Security & Auth',
+    base_price_cents: 4999,
+    code_snippet: `const sql = \`SELECT * FROM products WHERE slug = '\${req.params.slug}'\`;`,
+    severity_default: 'SEV-1 Outage',
+    stock_quantity: 25,
+    is_active: true,
+    is_featured: false,
+  },
+  {
+    id: 3,
+    slug: 'select-star-inside-hot-loop',
+    name: 'SELECT * Inside a Hot Loop (N+1 Edition)',
+    short_tagline: 'Fetches every column on every iteration because column projection and batching are optional.',
+    description: 'Issues one query per item in a loop while pulling all columns. In real backend systems, select only needed columns, use indexes intentionally, and batch lookups with IN / ANY clauses or joins to keep latency predictable.',
+    category: 'Database',
+    base_price_cents: 1999,
+    code_snippet: "for (const id of ids) { await db.query('SELECT * FROM products WHERE id = $1', [id]); }",
+    severity_default: 'Minor Annoyance',
+    stock_quantity: 100,
+    is_active: true,
+    is_featured: false,
+  },
+  {
+    id: 4,
+    slug: 'http-200-ok-error-wrapper',
+    name: '200 OK With Error Payload on Every Failure',
+    short_tagline: 'Keeps monitoring green by returning HTTP 200 even when the request fails.',
+    description: 'Wraps application errors inside a 200 OK response body instead of using appropriate 4xx or 5xx status codes. In real backend systems, return accurate HTTP status codes alongside structured error responses so clients, gateways, and logs behave predictably.',
+    category: 'Architecture & APIs',
+    base_price_cents: 1499,
+    code_snippet: "res.status(200).json({ ok: false, message: 'Something went wrong' });",
+    severity_default: 'Minor Annoyance',
+    stock_quantity: 75,
+    is_active: true,
+    is_featured: false,
+  },
+  {
+    id: 5,
+    slug: 'hardcoded-jwt-secret-fallback',
+    name: '0.0.0.0 Bind + Hardcoded Secret Fallback',
+    short_tagline: 'Falls back to a committed string literal when environment variables are missing in production.',
+    description: 'Silently substitutes a weak hardcoded signing secret when a required environment variable is unset. In real backend systems, fail fast on startup if critical secrets are missing and manage credentials outside source control.',
+    category: 'DevOps',
+    base_price_cents: 7999,
+    code_snippet: "const jwtSecret = process.env.JWT_SECRET || 'super-secret-dev-key-123';",
+    severity_default: 'SEV-1 Outage',
+    stock_quantity: 40,
+    is_active: true,
+    is_featured: true,
+  },
+].map(normalizeApiProduct);
 
 const CURRENT_PAGE_KEY = 'useless-products-current-page';
 
@@ -343,9 +408,10 @@ function App() {
     setMenuOpen(false);
   };
 
-  const handleAuthenticated = (session) => {
+  const handleAuthenticated = (session, isNewRegistration) => {
     window.sessionStorage.setItem('useless-products-auth', JSON.stringify(session));
     setAuthSession(session);
+    if (!isNewRegistration) setCurrentPage('main');
   };
 
   const handleLogout = async () => {
@@ -366,7 +432,7 @@ function App() {
 
   const [orderDetails, setOrderDetails] = useState(null);
 
-  const handlePaymentConfirmed = (paymentMethod, catPaymentImage) => {
+  const handlePaymentConfirmed = (paymentMethod, doodleImage) => {
     const cartItems = Object.values(loadCart());
     const placedAt = new Date();
     const orderNumber = `ORD-${placedAt.getFullYear()}${(placedAt.getMonth() + 1).toString().padStart(2, '0')}${placedAt.getDate().toString().padStart(2, '0')}-${Math.floor(Math.random() * 900000 + 100000)}`;
@@ -376,7 +442,7 @@ function App() {
     setOrderDetails({
       orderNumber,
       paymentMethod,
-      catPaymentImage,
+      doodleImage,
       placedAt: placedAt.toISOString(),
       items: cartItems,
       totalPrice,
@@ -1395,8 +1461,7 @@ int main() {
                 <span className="eyebrow">In the spotlight</span>
                 <img className="welcome-clown-image" src="/clown.jpg" alt="Clown with a red nose" />
               </div>
-              <h1>{exhibit.name}</h1>
-              <ProductMetadata product={exhibit} />
+              <ProductMetadata product={exhibit} headingLevel="h1" />
               <p>{exhibit.desc}</p>
 
               <div className="hero-purchase-row">
@@ -1417,13 +1482,6 @@ int main() {
                   Add to Cart
                 </button>
               </div>
-            </div>
-            <div className="exhibit-preview">
-              {exhibit.img ? (
-                <img src={exhibit.img} alt={exhibit.name} loading="lazy" />
-              ) : (
-                <div className="no-image-fallback"><span>Product image not provided</span></div>
-              )}
             </div>
           </div>
         </section>
@@ -1448,18 +1506,7 @@ int main() {
                 className="product-card"
                 style={{ borderColor: shuffledBorderColors[index % shuffledBorderColors.length] }}
               >
-                <div className="image-container">
-                  {product.img ? (
-                    <img src={product.img} alt={product.name} loading="lazy" />
-                  ) : (
-                    <div className="no-image-fallback">
-                      <span>No image to load</span>
-                    </div>
-                  )}
-                </div>
                 <div className="product-copy">
-                  <h2 className="product-name">{product.name}</h2>
-                  <p className="product-desc">{product.desc}</p>
                   <ProductMetadata product={product} />
                 </div>
 

@@ -149,16 +149,16 @@
     line-height: 1.4;
 }
 
-.cat-payment-receipt {
+.doodle-payment-receipt {
     margin-top: 16px;
 }
 
-.cat-payment-receipt p {
+.doodle-payment-receipt p {
     margin: 0 0 8px;
     font-weight: 700;
 }
 
-.cat-payment-receipt img {
+.doodle-payment-receipt img {
     display: block;
     width: min(100%, 400px);
     height: auto;
@@ -358,7 +358,7 @@
     }
 
     .invoice-item img,
-    .cat-payment-receipt img {
+    .doodle-payment-receipt img {
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
     }

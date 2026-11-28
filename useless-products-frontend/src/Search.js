@@ -201,21 +201,7 @@ function Search({ theme, searchQuery, onBackClick, onCartUpdated }) {
                                         borderColor: shuffledBorderColors[index % shuffledBorderColors.length]
                                     }}
                                 >
-                                    <div className="image-container">
-                                        {product.img ? (
-                                            /* If image exists, show it */
-                                            <img src={product.img} alt={product.name} loading="lazy" />
-                                        ) : (
-                                            /* If image is missing, show this text box instead */
-                                            <div className="no-image-fallback">
-                                                <span>No image to load</span>
-                                            </div>
-                                        )}
-
-                                    </div>
                                     <div className="product-copy">
-                                        <h2 className="product-name">{product.name}</h2>
-                                        <p className="product-desc">{product.desc}</p>
                                         <ProductMetadata product={product} />
                                     </div>
 

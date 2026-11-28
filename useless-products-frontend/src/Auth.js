@@ -30,7 +30,7 @@ function Auth({ theme, session, isServerReady, onAuthenticated, onLogout, onBack
                 throw new Error(data?.message || data?.error || `Unable to ${mode === 'register' ? 'register' : 'sign in'} (${response.status}).`);
             }
 
-            onAuthenticated(data);
+            onAuthenticated(data, mode === 'register');
         } catch (requestError) {
             setError(requestError.message || 'The account service could not be reached.');
         } finally {
