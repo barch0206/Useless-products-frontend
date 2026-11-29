@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './ShoppingCart.css';
+import { getCartItemDisplay } from './cartItemData';
 
 const CART_STORAGE_KEY = 'uselessProductsCart';
 
@@ -110,21 +111,20 @@ function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick, de
                         <div className="empty-cart">
                             <div className="empty-cart-icon">🛒</div>
                             <h2>Your Cart is Empty</h2>
-                            <p>
-                                Looks like you haven't added any brilliantly useless products yet.
-                                Head back to the gallery to discover items that absolutely shouldn't exist.
-                            </p>
+                            <p>Add products, jokes, or services to continue.</p>
                             <button className="refresh-btn" onClick={onBackClick}>
                                 Start Shopping
                             </button>
                         </div>
                     ) : !isLoading && (
                         <div className="cart-items">
-                            {cartItems.map((item) => (
+                            {cartItems.map((item) => {
+                                const display = getCartItemDisplay(item.id, item.name, item.desc);
+                                return (
                                 <div key={item.id} className="cart-item">
                                     <div className="item-details">
-                                        <h3>{item.name}</h3>
-                                        <p>{item.desc}</p>
+                                        <h3>{display.name}</h3>
+                                        {display.desc && <p>{display.desc}</p>}
                                         <p className="item-price">Unit: {formatPrice(item.price)}</p>
                                         <label className="item-quantity">
                                             <span>Quantity: {item.quantity}</span>
@@ -144,7 +144,8 @@ function ShoppingCart({ theme, onBackClick, onCartUpdated, onPlaceOrderClick, de
                                         Remove
                                     </button>
                                 </div>
-                            ))}
+                                );
+                            })}
                             <div className="cart-summary">
                                 <div className="cart-summary-actions">
                                     <button className="remove-all-btn" onClick={handleClearAll}>

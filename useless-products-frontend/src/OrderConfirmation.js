@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import './OrderConfirmation.css';
+import { getCartItemDisplay } from './cartItemData';
+import { toCartItemId } from './cartApi';
 
 const formatPrice = (value) => {
     return Number(value).toLocaleString('en-US', {
@@ -37,24 +39,31 @@ function OrderConfirmation({ theme, onBackClick, orderDetails }) {
     const formattedDate = new Date(placedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
     const displayItems = checkoutResult
         ? checkoutResult.items.map((outcome) => {
-            const orderItem = items.find((item) => String(item.id) === String(outcome.productId));
+            const outcomeId = toCartItemId(outcome.productId);
+            const orderItem = items.find((item) => toCartItemId(item.id) === outcomeId);
+            const display = getCartItemDisplay(outcomeId, outcome.name || orderItem?.name, orderItem?.desc);
             return {
-                id: String(outcome.productId),
-                name: outcome.name,
-                desc: orderItem?.desc || '',
+                id: outcomeId,
+                name: display.name,
+                desc: display.desc,
                 requestedQuantity: Number(outcome.requestedQuantity || 0),
                 fulfilledQuantity: Number(outcome.fulfilledQuantity || 0),
                 unfulfilledQuantity: Number(outcome.unfulfilledQuantity || 0),
                 unitPrice: Number(outcome.unitPriceCents || 0) / 100,
             };
         })
-        : items.map((item) => ({
-            ...item,
-            requestedQuantity: Number(item.quantity || 0),
-            fulfilledQuantity: Number(item.quantity || 0),
-            unfulfilledQuantity: 0,
-            unitPrice: Number(item.price || 0),
-        }));
+        : items.map((item) => {
+            const display = getCartItemDisplay(item.id, item.name, item.desc);
+            return {
+                ...item,
+                name: display.name,
+                desc: display.desc,
+                requestedQuantity: Number(item.quantity || 0),
+                fulfilledQuantity: Number(item.quantity || 0),
+                unfulfilledQuantity: 0,
+                unitPrice: Number(item.price || 0),
+            };
+        });
     const subtotal = displayItems.reduce(
         (sum, item) => sum + item.unitPrice * item.fulfilledQuantity,
         0

@@ -46,7 +46,7 @@ function Checkout({ theme, onBackClick, onPlaceOrder, subtotal, deliveryDetails 
                     <div className="checkout-header">
                         <div>
                             <h1>Checkout</h1>
-                            <p className="checkout-subtitle">Please agree to our terms and conditions</p>
+                            <p className="checkout-subtitle">Review and place your order.</p>
                         </div>
                         <button className="back-btn" onClick={onBackClick}>
                             Back to Cart

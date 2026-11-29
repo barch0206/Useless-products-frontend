@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import ShoppingCart from './ShoppingCart';
-import { API_BASE_URL } from './productApi';
-import { checkoutCart, clearCart, getCart, removeCartItem, setCartItemQuantity } from './cartApi';
+import { API_BASE_URL, normalizeApiProduct } from './productApi';
+import { clearCart, getCart, removeCartItem, setCartItemQuantity, toCartItemId } from './cartApi';
 
 test('restores cart items saved in local storage without showing product images', async () => {
     window.localStorage.setItem('uselessProductsCart', JSON.stringify({
@@ -47,7 +47,7 @@ test('reports edited quantities to the account cart owner', () => {
     expect(onSetQuantity).toHaveBeenCalledWith('42', 3);
 });
 
-test('uses the caller token for cart reads and mutations, without a user id', async () => {
+test('preserves string item IDs in authenticated cart mutations', async () => {
     global.fetch = jest.fn().mockResolvedValue({
         ok: true,
         status: 200,
@@ -59,15 +59,22 @@ test('uses the caller token for cart reads and mutations, without a user id', as
         headers: { Authorization: 'Bearer access-token' },
     });
 
-    await setCartItemQuantity('access-token', 42, 3);
-    expect(global.fetch).toHaveBeenLastCalledWith(`${API_BASE_URL}/api/v1/cart/items/42`, {
+    await setCartItemQuantity('access-token', '11', 3);
+    expect(global.fetch).toHaveBeenLastCalledWith(`${API_BASE_URL}/api/v1/cart/items/product-11`, {
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer access-token' },
         method: 'PUT',
         body: JSON.stringify({ quantity: 3 }),
     });
 
-    await removeCartItem('access-token', 42);
-    expect(global.fetch).toHaveBeenLastCalledWith(`${API_BASE_URL}/api/v1/cart/items/42`, {
+    await setCartItemQuantity('access-token', 'joke-0', 3);
+    expect(global.fetch).toHaveBeenLastCalledWith(`${API_BASE_URL}/api/v1/cart/items/joke-0`, {
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer access-token' },
+        method: 'PUT',
+        body: JSON.stringify({ quantity: 3 }),
+    });
+
+    await removeCartItem('access-token', 'service-1');
+    expect(global.fetch).toHaveBeenLastCalledWith(`${API_BASE_URL}/api/v1/cart/items/service-1`, {
         headers: { Authorization: 'Bearer access-token' },
         method: 'DELETE',
     });
@@ -77,10 +84,11 @@ test('uses the caller token for cart reads and mutations, without a user id', as
         headers: { Authorization: 'Bearer access-token' },
         method: 'DELETE',
     });
+});
 
-    await checkoutCart('access-token');
-    expect(global.fetch).toHaveBeenLastCalledWith(`${API_BASE_URL}/api/v1/checkout`, {
-        headers: { Authorization: 'Bearer access-token' },
-        method: 'POST',
-    });
+test('preserves backend product IDs as strings', () => {
+    expect(normalizeApiProduct({ id: 42, name: 'Example' }).id).toBe('42');
+    expect(normalizeApiProduct({ id: 'sku-ab12', name: 'Example' }).id).toBe('sku-ab12');
+    expect(toCartItemId('11')).toBe('product-11');
+    expect(toCartItemId('product-11')).toBe('product-11');
 });

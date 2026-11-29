@@ -1,5 +1,12 @@
 import { API_BASE_URL } from './productApi';
 
+export const toCartItemId = (id) => {
+    const normalizedId = String(id ?? '').trim();
+    if (!normalizedId) return normalizedId;
+    if (/^(product|joke|service)-/.test(normalizedId)) return normalizedId;
+    return `product-${normalizedId}`;
+};
+
 const request = async (path, accessToken, options = {}) => {
     const response = await fetch(`${API_BASE_URL}${path}`, {
         ...options,
@@ -21,13 +28,13 @@ const request = async (path, accessToken, options = {}) => {
 export const getCart = (accessToken) => request('/api/v1/cart', accessToken);
 
 export const setCartItemQuantity = (accessToken, productId, quantity) => request(
-    `/api/v1/cart/items/${encodeURIComponent(productId)}`,
+    `/api/v1/cart/items/${encodeURIComponent(toCartItemId(productId))}`,
     accessToken,
     { method: 'PUT', body: JSON.stringify({ quantity }) }
 );
 
 export const removeCartItem = (accessToken, productId) => request(
-    `/api/v1/cart/items/${encodeURIComponent(productId)}`,
+    `/api/v1/cart/items/${encodeURIComponent(toCartItemId(productId))}`,
     accessToken,
     { method: 'DELETE' }
 );

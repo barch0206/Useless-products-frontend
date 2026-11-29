@@ -4,7 +4,7 @@ export const normalizeApiProduct = (product) => {
     if (!product) return null;
 
     return {
-        id: product.id ?? product.slug,
+        id: String(product.id ?? product.slug),
         slug: product.slug,
         name: product.name ?? 'Unnamed Inutility',
         tagline: product.short_tagline ?? product.shortTagline ?? '',

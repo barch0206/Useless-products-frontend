@@ -8,7 +8,6 @@ import AllProducts from './AllProducts';
 import Checkout from './Checkout';
 import PaymentMethod from './PaymentMethod';
 import OrderConfirmation from './OrderConfirmation';
-import Disclaimer from './Disclaimer';
 import Jokes from './Jokes';
 import CorporateLifeHacks from './CorporateLifeHacks';
 import GloriousIncompetence from './GloriousIncompetence';
@@ -22,7 +21,8 @@ import SlidingWindowAlgorithm from './SlidingWindowAlgorithm';
 import Auth from './Auth';
 import ProductMetadata from './ProductMetadata';
 import { API_BASE_URL, normalizeApiProduct, readProductEnvelope } from './productApi';
-import { checkoutCart, clearCart as clearRemoteCart, getCart, removeCartItem, setCartItemQuantity } from './cartApi';
+import { hydrateCartItems } from './cartItemData';
+import { checkoutCart, clearCart as clearRemoteCart, getCart, removeCartItem, setCartItemQuantity, toCartItemId } from './cartApi';
 import ElevatorDesign from './ElevatorDesign';
 import CacheDesign from './CacheDesign';
 import ATMDesign from './ATMDesign';
@@ -137,7 +137,7 @@ function Header({ currentPage, searchQuery, setSearchQuery, onSearch, menuOpen, 
       <header className="header">
         <div className="header-brand">
           <div className="logo"><span><s> Practically</s></span> <span className="highlight"> Stupidly</span> Designed Products</div>
-          <p className="brand-subtitle">A personally curated list of intentionally stupid inventions.</p>
+          <p className="brand-subtitle">A personally curated list of bad code practices, services, and more. </p>
         </div>
 
         <form className="search-container" onSubmit={onSearch}>
@@ -364,21 +364,7 @@ function App() {
   const refreshRemoteCart = async (accessToken = authSession?.accessToken) => {
     if (!accessToken) return [];
     const cart = await getCart(accessToken);
-    const items = (cart.items || []).map((item) => {
-      const product = DATA.find((entry) => String(entry.id) === String(item.productId));
-      return {
-        id: String(item.productId),
-        slug: item.slug,
-        name: item.name,
-        desc: product?.desc || '',
-        quantity: item.quantity,
-        price: Number(item.unitPriceCents || 0) / 100,
-        priceCents: Number(item.unitPriceCents || 0),
-        lineTotalCents: Number(item.lineTotalCents || 0),
-        stockQuantity: item.stockQuantity,
-        isActive: item.isActive,
-      };
-    });
+    const items = await hydrateCartItems(cart.items, DATA);
     setCartError('');
     setRemoteCart(items);
     syncCartQuantity(items);
@@ -392,8 +378,10 @@ function App() {
     if (!pending.length) return cartMutationQueue.current;
 
     const operation = cartMutationQueue.current.then(async () => {
-      for (const [productId, quantity] of pending) {
-        await setCartItemQuantity(authSession.accessToken, productId, quantity);
+      for (const [productId, updates] of pending) {
+        for (const update of updates) {
+          await setCartItemQuantity(authSession.accessToken, productId, update.quantity);
+        }
       }
       await refreshRemoteCart(authSession.accessToken);
     }).catch((error) => {
@@ -404,8 +392,17 @@ function App() {
     return operation;
   };
 
-  const scheduleCartQuantitySync = (productId, quantity) => {
-    pendingCartQuantities.current[productId] = quantity;
+  const scheduleCartQuantitySync = (productId, quantity, isAddition = false) => {
+    const updates = pendingCartQuantities.current[productId] || [];
+    const lastUpdate = updates[updates.length - 1];
+    if (isAddition && lastUpdate?.isAddition) {
+      lastUpdate.quantity += quantity;
+    } else if (!isAddition && lastUpdate && !lastUpdate.isAddition) {
+      lastUpdate.quantity = quantity;
+    } else {
+      updates.push({ quantity, isAddition });
+    }
+    pendingCartQuantities.current[productId] = updates;
     window.clearTimeout(cartSyncTimer.current);
     cartSyncTimer.current = window.setTimeout(() => {
       flushPendingCartQuantities();
@@ -477,7 +474,9 @@ function App() {
   const updateCart = (product, quantity) => {
     if (!product || quantity < 1) return;
 
-    const id = String(product.id);
+    const id = isAuthenticated
+      ? toCartItemId(product.id)
+      : String(product.id);
     const quantityToAdd = Number(quantity) || 1;
 
     if (isAuthenticated) {
@@ -498,7 +497,7 @@ function App() {
         : [...remoteCart, nextItem];
       setRemoteCart(nextCart);
       syncCartQuantity(nextCart);
-      scheduleCartQuantitySync(id, nextQuantity);
+      scheduleCartQuantitySync(id, quantityToAdd, true);
       setQuantityById((prev) => ({ ...prev, [id]: 1 }));
       setCartMessage(`Added ${quantityToAdd} × ${product.name} to your account cart.`);
       window.setTimeout(() => setCartMessage(''), 3200);
@@ -621,9 +620,9 @@ function App() {
     }
 
     if (isAuthenticated) {
-      const fulfilledById = new Map((checkoutResult?.items || []).map((item) => [String(item.productId), item]));
+      const fulfilledById = new Map((checkoutResult?.items || []).map((item) => [toCartItemId(item.productId), item]));
       cartItems = cartItems.map((item) => {
-        const outcome = fulfilledById.get(String(item.id));
+        const outcome = fulfilledById.get(toCartItemId(item.id));
         return { ...item, requestedQuantity: item.quantity, quantity: outcome?.fulfilledQuantity || 0 };
       }).filter((item) => item.quantity > 0);
     }
@@ -1009,19 +1008,10 @@ int main() {
     let active = true;
     setCartLoading(true);
     getCart(authSession.accessToken)
-      .then((cart) => {
+      .then(async (cart) => {
         if (!active) return;
-        const items = (cart.items || []).map((item) => {
-          const product = DATA.find((entry) => String(entry.id) === String(item.productId));
-          return {
-            id: String(item.productId), slug: item.slug, name: item.name,
-            desc: product?.desc || '', quantity: item.quantity,
-            price: Number(item.unitPriceCents || 0) / 100,
-            priceCents: Number(item.unitPriceCents || 0),
-            lineTotalCents: Number(item.lineTotalCents || 0),
-            stockQuantity: item.stockQuantity, isActive: item.isActive,
-          };
-        });
+        const items = await hydrateCartItems(cart.items, DATA);
+        if (!active) return;
         setRemoteCart(items);
         setCartQuantity(items.reduce((total, item) => total + Number(item.quantity || 0), 0));
         setCartError('');
@@ -1691,14 +1681,9 @@ int main() {
       )}
 
       <main>
-        <Disclaimer theme={theme} />
         <section className="exhibit-hero">
           <div className="exhibit-card">
             <div className="exhibit-copy">
-              <div className="welcome-banner-intro">
-                <span className="eyebrow">In the spotlight</span>
-                <img className="welcome-clown-image" src="/clown.jpg" alt="Clown with a red nose" />
-              </div>
               <ProductMetadata product={exhibit} headingLevel="h1" />
               <p>{exhibit.desc}</p>
 
@@ -1726,7 +1711,7 @@ int main() {
 
         <section className="product-section" ref={productsSectionRef}>
           <div className="section-header">
-            <h2>Some of our Stupid Ideas </h2>
+            <h2>Featured Products</h2>
             <button
               className="refresh-btn"
               onClick={refreshProducts}
@@ -1778,7 +1763,7 @@ int main() {
               onClick={refreshProducts}
               disabled={!isServerReady || isLoading}
             >
-              {isLoading ? 'Procuring more junk...' : 'View More Products'}
+              {isLoading ? 'Loading...' : 'View More Products'}
             </button>
           </div>
         </section>
