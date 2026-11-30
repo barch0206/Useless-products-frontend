@@ -141,6 +141,11 @@ function StupidServices({ theme, onBackClick, onAddToCart }) {
                         </button>
                     </div>
                 </section>
+                <br></br>
+
+                <div className="page-doodle-row">
+                    <img className="page-doodle" src="/ServiceDoodle.jpg" alt="Useless services doodle" />
+                </div>
 
                 {cartMessage && (
                     <div className="cart-feedback">{cartMessage}</div>

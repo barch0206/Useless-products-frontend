@@ -423,6 +423,22 @@ main {
   transition: var(--transition);
 }
 
+.page-doodle-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0 0 24px;
+}
+
+.page-doodle {
+  display: block;
+  width: min(100%, 640px);
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  opacity: 0.92;
+}
+
 .exhibit-copy {
   display: grid;
   gap: 20px;

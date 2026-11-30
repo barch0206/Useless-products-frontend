@@ -98,7 +98,7 @@ function Jokes({ theme, onBackClick, onAddToCart }) {
                         <div>
                             <h1>Programmer Jokes</h1>
                             <p className="jokes-subtitle">
-                                Some of the stupidest programming jokes I could find on the internet, just for you.
+                                I found these on the internet. they are not even jokes, they are "not-jokes".<br></br>
                                 DONT BLAME ME IF YOU LOSE BRAIN CELLS READING THESE. Thanks.
                             </p>
                         </div>
@@ -107,6 +107,10 @@ function Jokes({ theme, onBackClick, onAddToCart }) {
                         </button>
                     </div>
                 </section>
+<br></br>
+                <div className="page-doodle-row">
+                    <img className="page-doodle" src="/JokeDoodl.jpg" alt="Programmer joke doodle" />
+                </div>
 
                 {cartMessage && (
                     <div className="cart-feedback">{cartMessage}</div>

@@ -123,6 +123,7 @@ const MENU_ITEMS = [
   { page: 'services', label: 'Services' },
   { page: 'all', label: 'Products' },
   { page: 'jokes', label: 'Jokes' },
+  { page: 'doodles', label: 'Doodles' },
   { page: 'incompetence', label: 'Incompetence' },
   { page: 'search', label: 'Search Page' },
   { page: 'corporate', label: 'Corporate Life Hacks' },
@@ -1142,6 +1143,17 @@ int main() {
     return shuffled;
   }, []);
 
+  if (currentPage === 'doodles') {
+    return (
+      <div className={`app ${theme}`}>
+        {pageHeader}
+        <main>
+          <p>Page is still being built.</p>
+        </main>
+      </div>
+    );
+  }
+
   if (currentPage === 'search') {
     return (
       <div className={`app ${theme}`}>
@@ -1681,6 +1693,9 @@ int main() {
       )}
 
       <main>
+        <div className="page-doodle-row">
+          <img className="page-doodle" src="/BadCodeDoodle.jpg" alt="Bad code doodle" />
+        </div>
         <section className="exhibit-hero">
           <div className="exhibit-card">
             <div className="exhibit-copy">

@@ -67,6 +67,10 @@ function AllProducts({ theme, onBackClick, onAddToCart, isServerReady, cartMessa
                     </div>
                 </section>
 
+                <div className="page-doodle-row">
+                    <img className="page-doodle" src="/BadCodeDoodle.jpg" alt="Bad code doodle" />
+                </div>
+
                 <section className="product-section">
                     {cartMessage && <div className="cart-toast">{cartMessage}</div>}
                     <div className="catalog-toolbar">

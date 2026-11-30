@@ -77,6 +77,15 @@ test('opens the Stupid Algorithms complexity cheat sheet from navigation', async
   expect(screen.getByRole('heading', { name: /stupid algorithms/i })).toBeInTheDocument();
 });
 
+test('opens the Doodles page from navigation', async () => {
+  render(<App />);
+
+  await userEvent.click(screen.getByRole('button', { name: /menu/i }));
+  await userEvent.click(screen.getByRole('button', { name: /^doodles$/i }));
+
+  expect(screen.getByText('Page is still being built.')).toBeInTheDocument();
+});
+
 test('opens Kadane’s sum and product variations from Stupid Algorithms', async () => {
   render(<App />);
 
