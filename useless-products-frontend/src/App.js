@@ -53,6 +53,14 @@ const CART_STORAGE_KEY = 'uselessProductsCart';
 const DELIVERY_DETAILS_KEY = 'useless-products-delivery-details';
 const DELIVERY_COST_PER_TICK = 1;
 
+function SkipPageDoodle() {
+  return (
+    <div className="page-doodle-row">
+      <img className="page-doodle" src="/SkipPage.jpg" alt="Skip page doodle" />
+    </div>
+  );
+}
+
 const loadCart = () => {
   if (typeof window === 'undefined') return {};
   try {
@@ -1147,6 +1155,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <main>
           <p>Page is still being built.</p>
         </main>
@@ -1228,6 +1237,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <CorporateLifeHacks
           theme={theme}
           onBackClick={handleBackToMain}
@@ -1240,6 +1250,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <GloriousIncompetence
           theme={theme}
           onBackClick={handleBackToMain}
@@ -1294,6 +1305,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <KadaneAlgorithm
           theme={theme}
           onBackClick={() => handleNavigate('stupid-algorithms')}
@@ -1306,6 +1318,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <ComplexityCheatSheet
           theme={theme}
           onBackClick={() => handleNavigate('stupid-algorithms')}
@@ -1318,6 +1331,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <RabinKarpAlgorithm
           theme={theme}
           onBackClick={() => handleNavigate('stupid-algorithms')}
@@ -1330,6 +1344,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <SlidingWindowAlgorithm
           theme={theme}
           onBackClick={() => handleNavigate('stupid-algorithms')}
@@ -1342,6 +1357,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <ElevatorDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1354,6 +1370,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <CacheDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1366,6 +1383,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <ATMDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1378,6 +1396,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <VendingMachineDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1390,6 +1409,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <SlotBookingsDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1402,6 +1422,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <ParkingGarageDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1414,6 +1435,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <PasteBinDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1426,6 +1448,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <RateLimiterDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1438,6 +1461,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <SplitwiseDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1450,6 +1474,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <FileSystemDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1462,6 +1487,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <HashSetDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1474,6 +1500,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <ElasticSearchDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1486,6 +1513,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <AmazonLockerDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1498,6 +1526,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <EventSchedulerDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1510,6 +1539,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <UberDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1522,6 +1552,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <GamesDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1534,6 +1565,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <BattleshipDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1546,6 +1578,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <InventoryPackingDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1558,6 +1591,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <SpellCheckerDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1570,6 +1604,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <FriendRecommenderDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1582,6 +1617,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <MazeSolverDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1594,6 +1630,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <TaskSchedulerDesign
           theme={theme}
           onBackClick={() => handleNavigate('system-designs')}
@@ -1627,6 +1664,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <DeliveryLocation
           theme={theme}
           onBackClick={() => handleNavigate('cart')}
@@ -1644,6 +1682,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <Checkout
           theme={theme}
           onBackClick={() => handleNavigate('cart')}
@@ -1659,6 +1698,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <PaymentMethod
           theme={theme}
           onBackClick={() => handleNavigate('checkout')}
@@ -1674,6 +1714,7 @@ int main() {
     return (
       <div className={`app ${theme}`}>
         {pageHeader}
+        <SkipPageDoodle />
         <OrderConfirmation
           theme={theme}
           onBackClick={handleBackFromOrderConfirmation}

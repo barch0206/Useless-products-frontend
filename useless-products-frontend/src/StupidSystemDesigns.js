@@ -173,6 +173,10 @@ function StupidSystemDesigns({ theme, onBackClick, onOpenDesign, onAddToCart }) 
                     <div className="cart-feedback">{cartMessage}</div>
                 )}
 
+                <div className="page-doodle-row">
+                    <img className="page-doodle" src="/SystemDesign.jpg" alt="System design doodle" />
+                </div>
+
                 <section className="system-designs-content">
                     <div className="system-designs-grid">
                         {designIdeas.map((design) => (

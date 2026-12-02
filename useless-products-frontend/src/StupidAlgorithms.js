@@ -40,6 +40,10 @@ function StupidAlgorithms({ theme, onBackClick, onOpenAlgorithm }) {
                     </div>
                 </section>
 
+                <div className="page-doodle-row">
+                    <img className="page-doodle" src="/Algorithms.jpg" alt="Algorithms doodle" />
+                </div>
+
                 <section className="system-designs-content">
                     <div className="system-designs-grid">
                         {algorithms.map((algorithm) => (

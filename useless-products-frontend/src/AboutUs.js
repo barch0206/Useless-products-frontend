@@ -19,11 +19,7 @@ function AboutUs({ theme, onBackClick }) {
 
                 <section className="about-content">
                     <div className="mission-card">
-                        <h2>Our Mission</h2>
-                        <p>
-                            At Stupidly Designed Products, we celebrate the absurd and impractical. In a world obsessed with productivity and efficiency, I've decided to go the opposite direction. I curated the finest examples of wonderfully useless inventions—(products, services and more..) that triumph of imagination over practicality. Every item in the collection is genuinely useless in the most creative way possible.
-                            Hopefully some products bring a smile to your face and a moment of joy in an otherwise harsh world. I believe that sometimes, the best way to appreciate the value of things is to embrace their lack of it. So go ahead, explore the gallery of useless products, and remember: not everything needs to be useful to be enjoyed!
-                        </p>
+                        <p>Its just a side project boys, there's no mission here.</p>
                     </div>
 
                     <div className="contact-card">
